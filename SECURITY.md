@@ -14,7 +14,7 @@ Các bản thử nghiệm (beta, draft) có thể không nhận được cập n
 
 Nếu bạn phát hiện lỗ hổng bảo mật trong **OpenCity AI** (ví dụ: rò rỉ khóa xác thực nội bộ HMAC, xử lý file âm thanh đầu vào không an toàn, từ chối dịch vụ trên endpoint AI, hoặc lỗ hổng từ thư viện phụ thuộc), vui lòng **không** mở issue công khai mà hãy thông báo trực tiếp cho chúng tôi qua:
 
-- **Email**: trantrongchien05@gmail.com
+- **Email**: hotro@opencity.id.vn
 
 ### Quy trình xử lý
 

@@ -8,10 +8,14 @@
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](requirements.txt)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](app/main.py)
 [![Changelog](https://img.shields.io/badge/Changelog-git--cliff-blue.svg)](CHANGELOG.md)
+[![Website](https://img.shields.io/badge/Website-opencity.id.vn-0284c7.svg)](https://opencity.id.vn/)
+[![Docs](https://img.shields.io/badge/Docs-OpenCity_%26_DX--OS-10b981.svg)](https://houhackathon-chp.github.io/opencity-documents/)
 
 </div>
 
 ---
+
+> **Tài liệu kỹ thuật đầy đủ (Kiến trúc, Cài đặt Local, API & Bảo mật):** [https://houhackathon-chp.github.io/opencity-documents/](https://houhackathon-chp.github.io/opencity-documents/)
 
 ## Tính năng chính
 
@@ -160,3 +164,5 @@ python scripts/check_direct_licenses.py
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Quy tắc ứng xử cộng đồng
 - [SECURITY.md](SECURITY.md) — Chính sách bảo mật và báo cáo lỗ hổng
 - [LICENSE](LICENSE) — Giấy phép mã nguồn mở Apache License 2.0
+- **Trang web chính thức:** [https://opencity.id.vn/](https://opencity.id.vn/)
+- **Email hỗ trợ & liên hệ:** `hotro@opencity.id.vn`
