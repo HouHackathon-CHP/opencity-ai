@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 
 class Example(BaseModel):
-    """Reference classification example for dynamic few-shot fallback."""
+    """Reference example used by the text classifier."""
     label: str = Field(min_length=1, max_length=64)
     text: str = Field(min_length=3, max_length=2000)
 
@@ -47,19 +47,22 @@ class AnalysisResponse(BaseModel):
     similar: list[SimilarMatch]
 
 
-class HealthResponse(BaseModel):
-    status: str
-    service: str
-    ai_model: str
-    device: str
-    model_version: str
-
-
-class VoiceTranscriptionResponse(BaseModel):
+class VoiceTranscribeResponse(BaseModel):
     text: str
     suggested_title: str
     suggested_category: str
     suggested_unit: str
     urgency: str
     duration_seconds: float
+    model_version: str
+
+
+class HealthResponse(BaseModel):
+    status: str
+    service: str
+    ai_model: str
+    device: str
+    model_version: str
+    voice_model: str
+    voice_model_version: str
 

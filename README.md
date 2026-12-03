@@ -1,147 +1,47 @@
-# OpenCity AI Microservice 🧠🇻🇳
+# OpenCity AI
 
-Dedicated Vietnamese Civic NLP & Multi-Task AI Engine for the OpenCity Platform.
+Dịch vụ phân luồng và nhận dạng giọng nói phản ánh của OpenCity:
+- Văn bản: [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small) (`MIT`) mã hóa văn bản tiếng Việt thành embedding qua ONNX Runtime CPU để xếp hạng đơn vị, mức cần chú ý và phát hiện trùng lặp không gian–thời gian.
+- Nhận dạng giọng nói: [PhoWhisper Tiny](https://huggingface.co/vinai/PhoWhisper-tiny) (`BSD-3-Clause`) của VinAI được tinh chỉnh cho tiếng Việt. Dịch vụ chạy mô hình trên CPU, nhận tệp WAV PCM và dùng E5 để gợi ý tiêu đề, lĩnh vực, đơn vị và mức ưu tiên.
 
-## 🌟 Kiến trúc mô hình (PhoBERT Multi-Task)
+Cán bộ vẫn quyết định việc phân công và xác nhận trùng lặp.
 
-Dịch vụ chạy một kiến trúc đa nhiệm (Multi-Task Learning) trên nền tảng **PhoBERT-base-v2**:
-- **Backbone**: `vinai/phobert-base-v2` (768 chiều ẩn, tiền huấn luyện trên 20GB văn bản tiếng Việt).
-- **Head 1 (Phân loại đơn vị đô thị)**: 12 danh mục dân sinh -> Ánh xạ 4 đơn vị tiếp nhận chính quyền (`Giao thông`, `Hạ tầng & chiếu sáng`, `Môi trường & cây xanh`, `Tiếp nhận chung`).
-- **Head 2 (Đánh giá mức độ khẩn cấp)**: Dự đoán 3 mức ưu tiên giải quyết (`high`, `normal`, `low`) dựa trên tính cấp bách (sập đổ, nguy hiểm tính mạng, ngập lụt, cháy nổ).
-- **Head 3 (Phát hiện trùng lặp đa chiều - Spatiotemporal Deduplication)**: L2-Normalized Sentence Embeddings kết hợp công thức Haversine (khoảng cách địa lý GPS) và độ trễ thời gian (ISO 8601).
+## Dựng từ nguồn
 
----
+Đặt repo này cạnh `dxos-core` và `opencity-backend` để chạy Docker Compose theo
+[hướng dẫn dự thi](https://github.com/HouHackathon-CHP/dxos-core/blob/feat/olp-2026/docs/olp-2026.md).
+Ảnh Docker tải trọng số và tokenizer trực tiếp từ bản upstream đã ghim,
+sau đó kiểm tra SHA‑256. Sau khi build, dịch vụ chạy hoàn toàn bằng CPU và đọc mô hình cục bộ.
 
-## 🏗️ Cấu trúc thư mục module hóa (Modular Architecture)
-
-```
-opencity-ai/
-├── app/
-│   ├── api/
-│   │   └── routes/
-│   │       ├── health.py           # Endpoint kiểm tra trạng thái sức khỏe service & thiết bị GPU/CPU
-│   │       └── analyze.py          # Endpoint tiếp nhận văn bản, phân loại và phát hiện trùng lặp
-│   ├── core/
-│   │   ├── config.py               # Thiết lập môi trường, phát hiện CUDA/GPU, đường dẫn mô hình
-│   │   └── security.py             # Xác thực HMAC gateway giữa các microservices
-│   ├── schemas/
-│   │   └── analysis.py             # Định nghĩa Pydantic schemas cho Request & Response
-│   ├── services/
-│   │   ├── model_loader.py         # Quản lý vòng đời mô hình PhoBERT Multi-Task (PyTorch)
-│   │   ├── civic_classifier.py     # Logic dự đoán đơn vị thụ lý & độ khẩn cấp
-│   │   └── deduplication.py        # Động cơ so khớp không gian thời gian (Haversine + Embeddings)
-│   ├── models/
-│   │   └── phobert_multitask/      # Trọng số safetensors, tokenizer, từ điển bpe
-│   └── main.py                     # Entrypoint khởi tạo FastAPI và kết nối các router
-├── docs/
-│   └── license-audit.md            # Báo cáo rà soát giấy phép mã nguồn mở (OSI-approved)
-├── scripts/
-│   └── check_direct_licenses.py    # Script cổng tự động kiểm tra giấy phép thư viện
-├── tests/
-│   └── test_service.py             # Bộ kiểm thử tự động pytest cho các endpoint
-├── training/                       # Kịch bản sinh dữ liệu và huấn luyện GPU RTX 3090
-├── .github/workflows/ci.yml        # CI/CD tự động kiểm thử và đóng gói Docker
-├── Dockerfile                      # Khởi tạo container độc lập
-└── LICENSE                         # Giấy phép Apache License 2.0
-```
-
----
-
-## 🚀 Khởi chạy độc lập (Standalone)
-
-### Cách 1: Chạy bằng Python (Hỗ trợ GPU CUDA / CPU)
+Chạy riêng bằng Python 3.10+ từ thư mục repo:
 
 ```bash
-# Tạo môi trường ảo
 python -m venv .venv
-source .venv/bin/activate  # Hoặc .venv\Scripts\activate trên Windows
-
-# Cài đặt thư viện
-pip install -r requirements.txt
-pip install torch transformers safetensors sentencepiece protobuf
-
-# Khởi chạy máy chủ API
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m scripts.fetch_embedding_model
+python -m scripts.fetch_voice_model
+uvicorn app.main:app --host 127.0.0.1 --port 8090
 ```
 
-### Cách 2: Chạy bằng Docker
+Trên Windows, lệnh kích hoạt môi trường ảo là `.venv\Scripts\Activate.ps1`.
+Có thể đặt `OPENCITY_MODEL_DIR` và `OPENCITY_VOICE_MODEL_DIR` trước khi chạy hai lệnh tải
+và Uvicorn. Mặc định Python lưu ở `~/.cache/opencity/e5-small` và `~/.cache/opencity/phowhisper-tiny`.
+
+## API và kiểm thử
+
+- `GET /health` báo cả model văn bản và giọng nói đang dùng, phiên bản và thiết bị. Trả về 503 nếu thiếu tệp hoặc SHA‑256 sai.
+- `POST /analyze` nhận nội dung, nhãn, ví dụ tham chiếu và hồ sơ ứng viên. Trả về `model_version`, `ranked_labels`, `signals` và `similar`.
+- `POST /transcribe` nhận tệp WAV PCM (`audio`), chuyển giọng nói tiếng Việt thành văn bản bằng PhoWhisper và chạy phân luồng sơ bộ bằng E5.
+- Backend gửi `X-Internal-Secret` và `X-DXOS-Tenant` trong stack Compose. Giữ service trong mạng nội bộ.
 
 ```bash
-docker build -t opencity-ai .
-docker run -d -p 8000:8000 --name opencity-ai opencity-ai
+python -m pip install -r requirements-dev.txt
+python -m scripts.fetch_embedding_model
+python -m scripts.fetch_voice_model
+python scripts/check_direct_licenses.py
+python -m pytest -q
 ```
 
----
-
-## Kết nối với OpenCity
-
-Đặt `opencity-ai` cùng cấp với `dxos-core` và `opencity-backend`, rồi chạy
-`git lfs pull` trong repo này để tải trọng số mô hình. Compose kết hợp trong
-`opencity-backend/compose.stack.yaml` khởi động dịch vụ AI chỉ trên mạng nội bộ;
-backend gọi `http://opencity-ai:8000/analyze` sau khi kiểm tra tenant và quyền
-điều phối. Cả hai service dùng `INTERNAL_GATEWAY_SECRET` từ `dxos-core/.env`
-để xác thực lời gọi nội bộ. Core không chạy bộ phân loại phản ánh riêng.
-
-Nếu thiếu trọng số, API văn bản dùng Naive Bayes và TF-IDF dự phòng. Kiểm tra
-trường `ai_model` ở `/health` trước khi đánh giá chất lượng mô hình. Không mở
-cổng AI trực tiếp ra Internet bằng lệnh Docker standalone nếu chưa thiết lập
-xác thực và giới hạn truy cập.
-
-## 📡 API Endpoints
-
-### 1. `GET /health`
-Kiểm tra trạng thái sẵn sàng của dịch vụ và model.
-
-**Response:**
-```json
-{
-  "status": "ok",
-  "service": "opencity-ai",
-  "ai_model": "phobert-base-v2-multitask",
-  "model_version": "phobert-base-v2-multitask-civic"
-}
-```
-
-### 2. `POST /analyze`
-Phân tích văn bản phản ánh, tính toán xác suất phân luồng đơn vị và phát hiện trùng lặp hồ sơ.
-
-**Request Body:**
-```json
-{
-  "text": "Cột điện nghiêng nguy hiểm sắp đổ ở phố Chùa Bộc",
-  "labels": ["infrastructure", "environment", "transport", "intake"],
-  "examples": [
-    {"label": "infrastructure", "text": "Cột điện nghiêng nguy hiểm cần sửa"},
-    {"label": "environment", "text": "Rác thải chưa được thu gom"}
-  ],
-  "candidates": [
-    {
-      "id": "rep_123",
-      "text": "Đổ trụ điện tại Chùa Bộc",
-      "latitude": 21.0078,
-      "longitude": 105.8286,
-      "created_at": "2026-11-14T06:00:00Z"
-    }
-  ],
-  "latitude": 21.0080,
-  "longitude": 105.8285,
-  "created_at": "2026-11-14T06:30:00Z"
-}
-```
-
-**Response:**
-```json
-{
-  "model_version": "phobert-base-v2-multitask-civic",
-  "ranked_labels": [
-    { "label": "infrastructure", "score": 0.985 },
-    { "label": "transport", "score": 0.012 },
-    { "label": "environment", "score": 0.002 },
-    { "label": "intake", "score": 0.001 }
-  ],
-  "signals": ["cột", "điện", "nguy_hiểm"],
-  "similar": [
-    { "id": "rep_123", "similarity": 0.92 }
-  ]
-}
-```
+Mã nguồn do đội phát triển dùng [Apache-2.0](LICENSE). Mô hình và thư viện suy luận đều dùng giấy phép OSI permissive (`MIT` / `Apache-2.0` / `BSD-3-Clause`).
+Xem [giấy phép và nguồn gốc](docs/license-audit.md) để biết phiên bản, checksum và phạm vi kiểm tra.

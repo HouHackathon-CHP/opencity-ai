@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:cb33f7f771ecec2ef1225cf39b159591a040391bd73e4c01f00fdfc4c47611d2
 
 WORKDIR /service
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu && \
-    pip install --no-cache-dir transformers safetensors sentencepiece protobuf av
-
-
 COPY app ./app
+COPY LICENSE ./LICENSE
+COPY scripts/fetch_embedding_model.py scripts/fetch_voice_model.py ./scripts/
+ENV OPENCITY_MODEL_DIR=/opt/opencity/models/e5-small
+ENV OPENCITY_VOICE_MODEL_DIR=/opt/opencity/models/phowhisper-tiny
+RUN python -m scripts.fetch_embedding_model && python -m scripts.fetch_voice_model
+COPY LICENSES ./LICENSES
 
 EXPOSE 8000
 
