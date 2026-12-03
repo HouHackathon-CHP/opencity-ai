@@ -3,6 +3,7 @@
 Dịch vụ phân luồng và nhận dạng giọng nói phản ánh của OpenCity:
 - Văn bản: [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small) (`MIT`) mã hóa văn bản tiếng Việt thành embedding qua ONNX Runtime CPU để xếp hạng đơn vị, mức cần chú ý và phát hiện trùng lặp không gian–thời gian.
 - Nhận dạng giọng nói: [PhoWhisper Tiny](https://huggingface.co/vinai/PhoWhisper-tiny) (`BSD-3-Clause`) của VinAI được tinh chỉnh cho tiếng Việt. Dịch vụ chạy mô hình trên CPU, nhận tệp WAV PCM và dùng E5 để gợi ý tiêu đề, lĩnh vực, đơn vị và mức ưu tiên.
+- Tổng hợp giọng nói: [demo đọc biên nhận tiếng Việt](examples/vietnamese-tts/README.md) dùng VieNeu-TTS v3 Nano (`Apache-2.0`) trên CPU. Demo là CLI chạy riêng trên máy chủ.
 
 Cán bộ vẫn quyết định việc phân công và xác nhận trùng lặp.
 

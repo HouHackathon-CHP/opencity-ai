@@ -26,10 +26,16 @@ Ghi công mô hình:
 - Thanh-Thien Le, Linh The Nguyen và Dat Quoc Nguyen (VinAI) theo [PhoWhisper, ICLR 2024 Tiny Papers](https://github.com/VinAIResearch/PhoWhisper#citation).
 - Alec Radford và cộng sự (OpenAI) theo [bài báo Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356).
 
-Model card E5 chỉ rõ mô hình nền [Microsoft Multilingual MiniLM](https://huggingface.co/microsoft/Multilingual-MiniLM-L12-H384) cũng mang nhãn MIT. VinAI tinh chỉnh PhoWhisper từ Whisper của OpenAI. [Model card Whisper Tiny](https://huggingface.co/openai/whisper-tiny) ghi Apache-2.0, còn [kho gốc OpenAI](https://github.com/openai/whisper#license) công bố mã và trọng số theo MIT. Image kèm toàn văn [Apache-2.0](../LICENSE), [BSD-3-Clause của VinAI](../LICENSES/PhoWhisper-BSD-3-Clause.txt) và [MIT của OpenAI](../LICENSES/OpenAI-Whisper-MIT.txt).
+Model card E5 chỉ rõ mô hình nền [Microsoft Multilingual MiniLM](https://huggingface.co/microsoft/Multilingual-MiniLM-L12-H384) cũng mang nhãn MIT. Image kèm [thông báo MIT của UniLM](../LICENSES/Microsoft-UniLM-MIT.txt) từ [kho tác giả E5 và MiniLM](https://github.com/microsoft/unilm/blob/master/LICENSE).
+
+VinAI tinh chỉnh PhoWhisper từ Whisper của OpenAI. [Model card Whisper Tiny](https://huggingface.co/openai/whisper-tiny) ghi Apache-2.0, còn [kho gốc OpenAI](https://github.com/openai/whisper#license) công bố mã và trọng số theo MIT. Image kèm toàn văn [Apache-2.0](../LICENSE), [BSD-3-Clause của VinAI](../LICENSES/PhoWhisper-BSD-3-Clause.txt) và [MIT của OpenAI](../LICENSES/OpenAI-Whisper-MIT.txt).
 
 `scripts/check_direct_licenses.py` đối chiếu các phụ thuộc Python trực tiếp đã ghim với
 metadata của gói cài đặt. Các kết luận về mô hình dựa trên thông báo do upstream công bố. Phạm vi rà soát này là tệp mô hình đã ghim và phụ thuộc Python trực tiếp. Dữ liệu huấn luyện, phụ thuộc gián tiếp và các gói hệ điều hành trong image cần được xem theo giấy phép riêng.
+
+## Demo đọc biên nhận tiếng Việt
+
+[VieNeu-TTS v3 Nano](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/tree/aba295eb96a6fa6003ebe417cc1f2802a7adc1dc) phát hành trọng số, codec và giọng mẫu theo Apache-2.0. Demo CLI tải trọng số ngoài cây mã nguồn. Xem [ghi công và giấy phép riêng](../examples/vietnamese-tts/NOTICE.md) cho mô hình, giọng mẫu, thư viện và gói chuyển âm vị tiếng Việt.
 
 ## Các bản lịch sử
 
