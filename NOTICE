@@ -1,0 +1,17 @@
+OpenCity AI Microservice (opencity-ai)
+Copyright 2026 HouHackathon-CHP
+
+This product includes software developed at
+HouHackathon-CHP (https://github.com/HouHackathon-CHP).
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Models, Components & Attributions:
+- PhoBERT-base-v2 (VinAI Research) — MIT / Apache-2.0
+- Wav2Vec2-base-vietnamese-250h (nguyenvulebinh) — Apache-2.0
+- Hugging Face Transformers, Safetensors, SentencePiece, python-multipart — Apache-2.0
+- PyTorch (torch) — BSD-style / Modified BSD
+- FastAPI, Pydantic — MIT
+- Uvicorn, Protobuf — BSD-3-Clause
+- PyAV (av) — BSD-3-Clause / LGPL-2.1+
+
+See docs/license-audit.md for full model, dataset, and dependency license details.
