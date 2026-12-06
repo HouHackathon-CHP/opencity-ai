@@ -7,6 +7,15 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### Các thay đổi khác
+- Merge pull request #3 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [ad4fffb](https://github.com/HouHackathon-CHP/opencity-ai/commit/ad4fffb310b220c927a1b5fdebdd0b476da3b86e)
+- Merge pull request #2 from HouHackathon-CHP/feat/olp-2026 - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [52c8376](https://github.com/HouHackathon-CHP/opencity-ai/commit/52c8376ff3adf2e17599fbb955f3256e023678a3)
+
+### Tài liệu
+- **license**: add license headers to documentation files - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [41b062f](https://github.com/HouHackathon-CHP/opencity-ai/commit/41b062fb0d022f37695f5dde5bb7d2c1a9c94c6f)
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [4c3a100](https://github.com/HouHackathon-CHP/opencity-ai/commit/4c3a1004466642ac45fe6a9f78995d27609b34bf)
+## [1.1.0] - 2026-12-06
+
 ### Bảo trì
 - **ai**: remove retired PhoBERT training pipeline - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [9b9a204](https://github.com/HouHackathon-CHP/opencity-ai/commit/9b9a20453a3c2fb21b253cbd50c584c751db43a0)
 - **brand**: thiết kế logo - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [9c777a9](https://github.com/HouHackathon-CHP/opencity-ai/commit/9c777a9cfe9db066b08c833db54c7c8c1e8ba62b)
