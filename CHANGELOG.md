@@ -7,6 +7,14 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### CI/CD
+- **changelog**: only commit the changelog from branch runs - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [970fa75](https://github.com/HouHackathon-CHP/opencity-ai/commit/970fa75162cd875961b8b7a6de19be4a89d0374d)
+## [1.2.0] - 2026-12-06
+
+### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [50504ea](https://github.com/HouHackathon-CHP/opencity-ai/commit/50504eab96df8a8e33782a13b8e70bcab2ee52e0)
+## [1.2.1] - 2026-12-06
+
 ### Các thay đổi khác
 - Merge pull request #3 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [ad4fffb](https://github.com/HouHackathon-CHP/opencity-ai/commit/ad4fffb310b220c927a1b5fdebdd0b476da3b86e)
 - Merge pull request #2 from HouHackathon-CHP/feat/olp-2026 - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [52c8376](https://github.com/HouHackathon-CHP/opencity-ai/commit/52c8376ff3adf2e17599fbb955f3256e023678a3)
