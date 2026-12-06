@@ -26,11 +26,13 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 - Merge dev into feat/olp-2026 - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [ad9029f](https://github.com/HouHackathon-CHP/opencity-ai/commit/ad9029fdb2d52964dc66c99045d83ea1b852ba9f)
 
 ### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [7e247d4](https://github.com/HouHackathon-CHP/opencity-ai/commit/7e247d44cd4908268303df9d48e43f29687abd1a)
 - **legal**: add Apache-2.0 NOTICE file - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [f200856](https://github.com/HouHackathon-CHP/opencity-ai/commit/f200856fd190094f27ef0e30f4cb8375b8ae1e60)
 - cập nhật README và bộ quy chuẩn cộng đồng - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [526c757](https://github.com/HouHackathon-CHP/opencity-ai/commit/526c7578da915c98d624fb34f0dfd468b73580c4)
 - clarify licenses for the contest AI build - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [7595203](https://github.com/HouHackathon-CHP/opencity-ai/commit/75952034a52b3b1fb05dd67bd2dcdf11b5aea474)
 
 ### Đã thêm
+- **training**: train three E5 heads on reviewed report labels - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [a7ed4c1](https://github.com/HouHackathon-CHP/opencity-ai/commit/a7ed4c1b19c10bff619300dcac1b82edc075a831)
 - build the complete AI service for CPU fallback - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [5def348](https://github.com/HouHackathon-CHP/opencity-ai/commit/5def348e2a88181312e16bd2fd6e3a86d03c79da)
 - run text and Vietnamese speech inference on CUDA - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [40f8833](https://github.com/HouHackathon-CHP/opencity-ai/commit/40f8833715a67cf57d4a00b59b2f02624c4b9875)
 - demonstrate offline Vietnamese receipt speech with VieNeu - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [5ba52fd](https://github.com/HouHackathon-CHP/opencity-ai/commit/5ba52fd5e150505bd789430b8caf535ac84d4c99)
