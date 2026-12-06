@@ -1,4 +1,32 @@
+<!-- Copyright 2026 HouHackathon-CHP
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License. -->
+<div align="center">
+
+<img src="docs/assets/brand/logo-3d.png" alt="OpenCity" width="140">
+
 # OpenCity AI
+
+**Dịch vụ phân luồng và nhận dạng giọng nói phản ánh (E5 Small, PhoWhisper Tiny) cho nền tảng OpenCity.**
+
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](requirements.txt)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](app/main.py)
+[![Changelog](https://img.shields.io/badge/Changelog-git--cliff-blue.svg)](CHANGELOG.md)
+[![Website](https://img.shields.io/badge/Website-opencity.id.vn-0284c7.svg)](https://opencity.id.vn/)
+[![Docs](https://img.shields.io/badge/Docs-OpenCity_%26_DX--OS-10b981.svg)](https://houhackathon-chp.github.io/opencity-documents/)
+
+</div>
 
 Dịch vụ phân luồng và nhận dạng giọng nói phản ánh của OpenCity:
 - Văn bản: [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small) (`MIT`) mã hóa văn bản tiếng Việt thành embedding qua ONNX Runtime CPU để xếp hạng đơn vị, mức cần chú ý và phát hiện trùng lặp không gian–thời gian.
