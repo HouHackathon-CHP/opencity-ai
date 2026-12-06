@@ -58,5 +58,5 @@ Image GPU tải các tệp mô hình đã ghim và xác minh SHA-256 tại lúc 
 ## Các bản lịch sử
 
 - Tag `1.0.0` chứa checkpoint Wav2Vec2. [Model card](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h#model-parameters-license) ghi CC BY-NC 4.0, còn [tệp giấy phép trong kho mô hình](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h/blob/main/CC-BY-NC-SA-4.0.txt) ghi CC BY-NC-SA 4.0. Cả hai giới hạn mục đích thương mại. Bản ứng viên dùng PhoWhisper Tiny.
-- Tag `1.0.0` chứa trọng số tinh chỉnh từ [PhoBERT-base-v2, AGPL v3 trở lên](https://huggingface.co/vinai/phobert-base-v2#license) và bộ phân loại thử nghiệm `civic_classifier.joblib`. Bản ứng viên đã loại cả hai tệp trọng số và dùng E5. Các script trong `training/` giữ tài liệu thực nghiệm PhoBERT, tách khỏi pipeline dựng image và CI hiện tại.
+- Tag `1.0.0` chứa trọng số tinh chỉnh từ [PhoBERT-base-v2, AGPL v3 trở lên](https://huggingface.co/vinai/phobert-base-v2#license) và bộ phân loại thử nghiệm `civic_classifier.joblib`. Bản ứng viên đã loại cả hai tệp trọng số và dùng E5. Nhánh dự thi đã gỡ cả script benchmark, script huấn luyện và bộ sinh dữ liệu tổng hợp của pipeline cũ.
 - Các tag và Git LFS lịch sử vẫn có thể chứa tệp cũ. Dùng đúng nhánh bản thi để tạo gói mã nguồn.

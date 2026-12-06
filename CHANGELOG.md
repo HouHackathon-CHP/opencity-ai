@@ -8,9 +8,9 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 ## Chưa phát hành
 
 ### Đã thay đổi
-- Dùng Multilingual E5 Small (`MIT`) đã ghim revision và SHA-256 qua ONNX Runtime CPU thay cho checkpoint dẫn xuất từ PhoBERT-base-v2 (`AGPL-3.0-or-later`).
-- Dùng `vinai/PhoWhisper-tiny` (`BSD-3-Clause`) chuyên nhận dạng giọng nói tiếng Việt từ WAV PCM trên CPU. Ghim phiên bản và SHA-256 của trọng số chính chủ. Bản `1.0.0` dùng mô hình Wav2Vec2 giới hạn sử dụng thương mại.
-- Gỡ bỏ trọng số nhị phân đóng gói trong Git, chuẩn hóa kiểm tra giấy phép phụ thuộc trực tiếp trong `scripts/check_direct_licenses.py`.
+- Dùng Multilingual E5 Small (`MIT`) đã ghim revision và SHA-256 qua ONNX Runtime.
+- Dùng `vinai/PhoWhisper-tiny` (`BSD-3-Clause`) chuyên nhận dạng giọng nói tiếng Việt từ WAV PCM trên CPU. Ghim phiên bản và SHA-256 của trọng số chính chủ.
+- Gỡ trọng số nhị phân, script benchmark, script huấn luyện và bộ sinh dữ liệu tổng hợp của pipeline cũ. Chuẩn hóa kiểm tra giấy phép phụ thuộc trực tiếp trong `scripts/check_direct_licenses.py`.
 - Thêm demo đọc biên nhận bằng VieNeu-TTS v3 Nano chuyên tiếng Việt. Demo tạo tệp WAV 24 kHz trên CPU với giọng mẫu do upstream phát hành.
 
 ### CI/CD
@@ -26,7 +26,7 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 ## [1.0.0] - 2026-11-27
 
 ### Đã thêm
-- **voice**: feat(voice): switch ASR engine to Wav2Vec2 Vietnamese (pre-trained on 13k hours) with Apache 2.0 license - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [006cadc](https://github.com/HouHackathon-CHP/opencity-ai/commit/006cadcf46aaf6af740c28f780400b3c516f080b)
+- **voice**: feat(voice): switch ASR engine to Wav2Vec2 Vietnamese (pre-trained on 13k hours, with non-commercial model weights) - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [006cadc](https://github.com/HouHackathon-CHP/opencity-ai/commit/006cadcf46aaf6af740c28f780400b3c516f080b)
 - **ui**: feat(ui): add built-in browser testing playground for PhoWhisper voice transcription at root endpoint - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [5ebaef5](https://github.com/HouHackathon-CHP/opencity-ai/commit/5ebaef560316961fad0137d6df4bbbb62cd50eca)
 - **api**: feat(api): add CORS support and voice-transcribe route alias for frontend direct testing - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [fdc0bb1](https://github.com/HouHackathon-CHP/opencity-ai/commit/fdc0bb1ddedde2a437056a5ac58f6841642d1eaa)
 - **models**: feat(models): replace whisper_tiny with vinai/PhoWhisper-base local weights and refactor to load_phowhisper - Trương Ngọc Hiểu ([@hieutnago](https://github.com/hieutnago)) in [d3a6a7d](https://github.com/HouHackathon-CHP/opencity-ai/commit/d3a6a7d428fb37554e74ce6c7a5a70f0882d9c76)
