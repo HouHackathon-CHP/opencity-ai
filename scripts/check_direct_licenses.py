@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Gate direct dependencies by reviewed version and OSI-approved license metadata."""
 
+import argparse
 import re
 from importlib.metadata import distribution
 from pathlib import Path
@@ -24,28 +25,50 @@ LICENSE_CLASSIFIERS = {
 }
 LICENSE_METADATA_ALIASES = {"Apache-2.0": "Apache 2.0 License"}
 CPU_WHEEL_SOURCE = "--find-links https://download.pytorch.org/whl/cpu/torch/"
+GPU_WHEEL_SOURCE = "--extra-index-url https://download.pytorch.org/whl/cu130"
+GPU_REVIEWED = {
+    "torch": ("2.12.1+cu130", "BSD-3-Clause"),
+    "onnxruntime-gpu": ("1.27.0", "MIT"),
+}
 PIN = re.compile(r"^([A-Za-z0-9_.-]+)==([^\s#]+)$")
 
 
-def main():
-    requirements_file = ROOT / "requirements.txt"
+def read_pins(requirements_file: Path, wheel_source: str) -> dict[str, str]:
     if not requirements_file.exists():
-        raise SystemExit("Missing requirements.txt")
+        raise SystemExit(f"Missing {requirements_file.name}")
 
     found = {}
     for line in requirements_file.read_text(encoding="utf-8").splitlines():
         line = line.strip()
-        if not line or line.startswith("#") or line == CPU_WHEEL_SOURCE:
+        if not line or line.startswith("#") or line == wheel_source:
             continue
         match = PIN.fullmatch(line)
         if not match:
             raise SystemExit(f"Unpinned requirement: {line}")
         found[match[1]] = match[2]
+    return found
 
-    if found.keys() != REVIEWED.keys():
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gpu", action="store_true")
+    args = parser.parse_args()
+    found = read_pins(ROOT / "requirements.txt", CPU_WHEEL_SOURCE)
+    reviewed = REVIEWED.copy()
+    if args.gpu:
+        for name in ("onnxruntime", "torch"):
+            found.pop(name, None)
+            reviewed.pop(name)
+        gpu_pins = read_pins(ROOT / "requirements-gpu.txt", GPU_WHEEL_SOURCE)
+        if gpu_pins.keys() != GPU_REVIEWED.keys():
+            raise SystemExit("GPU dependency list changed; update the license review.")
+        found.update(gpu_pins)
+        reviewed.update(GPU_REVIEWED)
+
+    if found.keys() != reviewed.keys():
         raise SystemExit("Dependency list changed; update the license review.")
 
-    for name, (expected_version, expected_license) in REVIEWED.items():
+    for name, (expected_version, expected_license) in reviewed.items():
         package = distribution(name)
         observed = package.metadata.get("License-Expression")
         classifiers = package.metadata.get_all("Classifier") or []

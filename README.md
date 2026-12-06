@@ -3,7 +3,7 @@
 Dịch vụ phân luồng và nhận dạng giọng nói phản ánh của OpenCity:
 - Văn bản: [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small) (`MIT`) mã hóa văn bản tiếng Việt thành embedding qua ONNX Runtime CPU để xếp hạng đơn vị, mức cần chú ý và phát hiện trùng lặp không gian–thời gian.
 - Nhận dạng giọng nói: [PhoWhisper Tiny](https://huggingface.co/vinai/PhoWhisper-tiny) (`BSD-3-Clause`) của VinAI được tinh chỉnh cho tiếng Việt. Dịch vụ chạy mô hình trên CPU, nhận tệp WAV PCM và dùng E5 để gợi ý tiêu đề, lĩnh vực, đơn vị và mức ưu tiên.
-- Tổng hợp giọng nói: [demo đọc biên nhận tiếng Việt](examples/vietnamese-tts/README.md) dùng VieNeu-TTS v3 Nano (`Apache-2.0`) trên CPU. Demo là CLI chạy riêng trên máy chủ.
+- Tổng hợp giọng nói: VieNeu-TTS v3 Nano (`Apache-2.0`) đọc biên nhận tiếng Việt. Cấu hình GPU khởi tạo model cùng dịch vụ AI và trả WAV 24 kHz qua API nội bộ. [Demo CLI và nguồn mô hình](examples/vietnamese-tts/README.md).
 
 Cán bộ vẫn quyết định việc phân công và xác nhận trùng lặp.
 
@@ -12,7 +12,7 @@ Cán bộ vẫn quyết định việc phân công và xác nhận trùng lặp.
 Đặt repo này cạnh `dxos-core` và `opencity-backend` để chạy Docker Compose theo
 [hướng dẫn dự thi](https://github.com/HouHackathon-CHP/dxos-core/blob/feat/olp-2026/docs/olp-2026.md).
 Ảnh Docker tải trọng số và tokenizer trực tiếp từ bản upstream đã ghim,
-sau đó kiểm tra SHA‑256. Sau khi build, dịch vụ chạy hoàn toàn bằng CPU và đọc mô hình cục bộ.
+sau đó kiểm tra SHA‑256. Mặc định E5 và PhoWhisper chạy trên CPU, đọc mô hình cục bộ. Cấu hình GPU dùng CUDA cho E5, PhoWhisper và VieNeu Nano ngay khi chạy Compose. [Cấu hình GPU của OpenCity](https://github.com/HouHackathon-CHP/opencity-backend/blob/feat/olp-2026/docs/photo-check.md).
 
 Chạy riêng bằng Python 3.10+ từ thư mục repo:
 
@@ -29,11 +29,14 @@ Trên Windows, lệnh kích hoạt môi trường ảo là `.venv\Scripts\Activa
 Có thể đặt `OPENCITY_MODEL_DIR` và `OPENCITY_VOICE_MODEL_DIR` trước khi chạy hai lệnh tải
 và Uvicorn. Mặc định Python lưu ở `~/.cache/opencity/e5-small` và `~/.cache/opencity/phowhisper-tiny`.
 
+Docker tải các trọng số upstream đã ghim. Kho Git lưu mã nguồn, revision và checksum cho E5, PhoWhisper và VieNeu Nano. Chỉ đưa checkpoint do nhóm huấn luyện lên GitHub sau khi đối chiếu giấy phép mô hình nền, quyền dùng dữ liệu và quyền phân phối checkpoint. Lượt thử nghiệm E5 trên bộ tổng hợp giữ nguyên encoder và huấn luyện đầu phân loại riêng.
+
 ## API và kiểm thử
 
 - `GET /health` báo cả model văn bản và giọng nói đang dùng, phiên bản và thiết bị. Trả về 503 nếu thiếu tệp hoặc SHA‑256 sai.
 - `POST /analyze` nhận nội dung, nhãn, ví dụ tham chiếu và hồ sơ ứng viên. Trả về `model_version`, `ranked_labels`, `signals` và `similar`.
 - `POST /transcribe` nhận tệp WAV PCM (`audio`), chuyển giọng nói tiếng Việt thành văn bản bằng PhoWhisper và chạy phân luồng sơ bộ bằng E5.
+- `POST /synthesize` nhận JSON chứa `text` tối đa 120 ký tự và trả WAV tiếng Việt khi image GPU đã nạp VieNeu Nano.
 - Backend gửi `X-Internal-Secret` và `X-DXOS-Tenant` trong stack Compose. Giữ service trong mạng nội bộ.
 
 ```bash

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Run the pinned multilingual E5 encoder entirely on the local CPU."""
+"""Run the pinned multilingual E5 encoder on the configured local device."""
 
 import os
 from functools import lru_cache
@@ -11,6 +11,7 @@ from fastapi import HTTPException
 from tokenizers import Tokenizer
 
 from app.core.model_assets import MODEL_DIR, MODEL_FILES, verify_model_files
+from app.core.inference_device import onnx_session
 
 
 class TextEncoder:
@@ -23,9 +24,7 @@ class TextEncoder:
 
         options = ort.SessionOptions()
         options.intra_op_num_threads = min(4, os.cpu_count() or 1)
-        self.session = ort.InferenceSession(
-            str(directory / "model.onnx"), sess_options=options, providers=["CPUExecutionProvider"]
-        )
+        self.session = onnx_session(directory / "model.onnx", options)
         self.input_names = {item.name for item in self.session.get_inputs()}
 
     def similarities(self, query: str, texts: list[str]) -> list[float]:

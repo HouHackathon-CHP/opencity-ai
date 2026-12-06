@@ -37,6 +37,10 @@ metadata của gói cài đặt. Các kết luận về mô hình dựa trên th
 
 [VieNeu-TTS v3 Nano](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/tree/aba295eb96a6fa6003ebe417cc1f2802a7adc1dc) phát hành trọng số, codec và giọng mẫu theo Apache-2.0. Demo CLI tải trọng số ngoài cây mã nguồn. Xem [ghi công và giấy phép riêng](../examples/vietnamese-tts/NOTICE.md) cho mô hình, giọng mẫu, thư viện và gói chuyển âm vị tiếng Việt.
 
+## Cấu hình GPU
+
+Image GPU tải các tệp mô hình đã ghim và xác minh SHA-256 tại lúc build. ONNX Runtime GPU 1.27.0 (MIT) chạy E5 và VieNeu Nano. PyTorch 2.12.1+cu130 (BSD-3-Clause) chạy PhoWhisper và cung cấp các thư viện CUDA cho ONNX Runtime. CUDA và cuDNN chịu điều khoản riêng của NVIDIA. eSpeak NG (GPL-3.0-or-later) là tiến trình riêng chuyển văn bản thành âm vị. Danh mục giấy phép áp dụng cho phụ thuộc trực tiếp và các tệp mô hình đã ghim. [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/v1.27.0/LICENSE) · [PyTorch](https://github.com/pytorch/pytorch/blob/v2.12.1/LICENSE) · [Điều khoản NVIDIA](https://docs.nvidia.com/cuda/eula/index.html) · [eSpeak NG](https://github.com/espeak-ng/espeak-ng/blob/master/COPYING).
+
 ## Các bản lịch sử
 
 - Tag `1.0.0` chứa checkpoint Wav2Vec2. [Model card](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h#model-parameters-license) ghi CC BY-NC 4.0, còn [tệp giấy phép trong kho mô hình](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h/blob/main/CC-BY-NC-SA-4.0.txt) ghi CC BY-NC-SA 4.0. Cả hai giới hạn mục đích thương mại. Bản ứng viên dùng PhoWhisper Tiny.

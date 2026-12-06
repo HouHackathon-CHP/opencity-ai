@@ -65,4 +65,6 @@ class HealthResponse(BaseModel):
     model_version: str
     voice_model: str
     voice_model_version: str
+    tts_model: str | None = None
+    tts_model_version: str | None = None
 

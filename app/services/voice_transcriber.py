@@ -12,6 +12,7 @@ import torch
 from fastapi import HTTPException
 from transformers import WhisperFeatureExtractor, WhisperForConditionalGeneration, WhisperTokenizerFast
 
+from app.core.inference_device import inference_device, prepare_cuda
 from app.core.model_assets import VOICE_MODEL_DIR, VOICE_MODEL_FILES, VOICE_MODEL_VERSION, verify_model_files
 from app.schemas.analysis import Example, VoiceTranscribeResponse
 from app.services.civic_classifier import classify_text
@@ -75,7 +76,7 @@ class VietnameseSpeechRecognizer:
             padding="max_length",
             return_attention_mask=True,
             return_tensors="pt",
-        )
+        ).to(self.model.device)
         with torch.inference_mode():
             tokens = self.model.generate(
                 **inputs,
@@ -88,15 +89,18 @@ class VietnameseSpeechRecognizer:
 
 @lru_cache(maxsize=1)
 def load_voice_recognizer() -> VietnameseSpeechRecognizer:
-    """Load the verified VinAI PhoWhisper checkpoint onto CPU."""
+    """Load the verified VinAI PhoWhisper checkpoint on the configured device."""
     model_path = verify_model_files(VOICE_MODEL_DIR, VOICE_MODEL_FILES)
+    device = inference_device()
+    if device == "cuda":
+        prepare_cuda()
     torch.set_num_threads(min(4, os.cpu_count() or 1))
     return VietnameseSpeechRecognizer(
         WhisperFeatureExtractor.from_pretrained(model_path, local_files_only=True),
         WhisperTokenizerFast.from_pretrained(model_path, local_files_only=True),
         WhisperForConditionalGeneration.from_pretrained(
             model_path, local_files_only=True, use_safetensors=False, weights_only=True
-        ).eval(),
+        ).to(device).eval(),
     )
 
 

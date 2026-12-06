@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+FROM python:3.12-slim@sha256:cb33f7f771ecec2ef1225cf39b159591a040391bd73e4c01f00fdfc4c47611d2 AS cuda-runtime
+WORKDIR /service
+COPY requirements.txt requirements-gpu.txt ./
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends espeak-ng libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && sed '/^--find-links /d; /^torch==/d; /^onnxruntime==/d' requirements.txt > /tmp/requirements-common.txt \
+    && pip install --no-cache-dir -r /tmp/requirements-common.txt -r requirements-gpu.txt \
+    && rm /tmp/requirements-common.txt
+
+FROM python:3.12-slim@sha256:cb33f7f771ecec2ef1225cf39b159591a040391bd73e4c01f00fdfc4c47611d2 AS assets
+WORKDIR /service
+COPY app/core ./app/core
+COPY scripts/fetch_embedding_model.py scripts/fetch_voice_model.py ./scripts/
+COPY app/receipt_tts/assets.py ./app/receipt_tts/assets.py
+ENV OPENCITY_MODEL_DIR=/opt/opencity/models/e5-small \
+    OPENCITY_VOICE_MODEL_DIR=/opt/opencity/models/phowhisper-tiny
+RUN python -m scripts.fetch_embedding_model \
+    && python -m scripts.fetch_voice_model \
+    && python -m app.receipt_tts.assets /opt/opencity/models/vieneu-nano
+
+FROM cuda-runtime
+COPY app ./app
+COPY LICENSE ./LICENSE
+COPY LICENSES ./LICENSES
+COPY --from=assets /opt/opencity/models /opt/opencity/models
+# ONNX Runtime imports libcudart before the app starts PyTorch.
+RUN find /usr/local/lib/python3.12/site-packages/nvidia -type f -name '*.so*' -printf '%h\n' \
+    | sort -u > /etc/ld.so.conf.d/opencity-nvidia.conf \
+    && ldconfig
+ENV OPENCITY_AI_DEVICE=cuda \
+    OPENCITY_MODEL_DIR=/opt/opencity/models/e5-small \
+    OPENCITY_VOICE_MODEL_DIR=/opt/opencity/models/phowhisper-tiny \
+    OPENCITY_TTS_ASSETS=/opt/opencity/models/vieneu-nano
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
