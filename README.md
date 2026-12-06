@@ -12,7 +12,7 @@ Cán bộ vẫn quyết định việc phân công và xác nhận trùng lặp.
 Đặt repo này cạnh `dxos-core` và `opencity-backend` để chạy Docker Compose theo
 [hướng dẫn dự thi](https://github.com/HouHackathon-CHP/dxos-core/blob/feat/olp-2026/docs/olp-2026.md).
 Ảnh Docker tải trọng số và tokenizer trực tiếp từ bản upstream đã ghim,
-sau đó kiểm tra SHA‑256. Mặc định E5 và PhoWhisper chạy trên CPU, đọc mô hình cục bộ. Cấu hình GPU dùng CUDA cho E5, PhoWhisper và VieNeu Nano ngay khi chạy Compose. [Cấu hình GPU của OpenCity](https://github.com/HouHackathon-CHP/opencity-backend/blob/feat/olp-2026/docs/photo-check.md).
+sau đó kiểm tra SHA‑256. Bản demo Compose mặc định chạy E5 và PhoWhisper trên CPU. Khi dùng script tự chọn thiết bị của OpenCity, E5, PhoWhisper và VieNeu Nano cùng chạy trên GPU được chọn hoặc CPU nếu máy chủ không thấy GPU NVIDIA. [Cấu hình phần cứng của OpenCity](https://github.com/HouHackathon-CHP/opencity-backend/blob/feat/olp-2026/docs/photo-check.md).
 
 Chạy riêng bằng Python 3.10+ từ thư mục repo:
 

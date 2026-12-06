@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-FROM python:3.12-slim@sha256:cb33f7f771ecec2ef1225cf39b159591a040391bd73e4c01f00fdfc4c47611d2
+FROM python:3.12-slim@sha256:cb33f7f771ecec2ef1225cf39b159591a040391bd73e4c01f00fdfc4c47611d2 AS cpu-runtime
 
 WORKDIR /service
 
@@ -16,3 +16,12 @@ COPY LICENSES ./LICENSES
 EXPOSE 8000
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+FROM cpu-runtime AS cpu-tts
+ENV OPENCITY_TTS_ASSETS=/opt/opencity/models/vieneu-nano
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends espeak-ng \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m app.receipt_tts.assets "$OPENCITY_TTS_ASSETS"
+
+FROM cpu-runtime AS default
