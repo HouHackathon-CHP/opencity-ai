@@ -44,5 +44,5 @@ python scripts/check_direct_licenses.py
 python -m pytest -q
 ```
 
-Mã nguồn do đội phát triển dùng [Apache-2.0](LICENSE). Mô hình và thư viện suy luận đều dùng giấy phép OSI permissive (`MIT` / `Apache-2.0` / `BSD-3-Clause`).
+Mã nguồn do đội phát triển dùng [Apache-2.0](LICENSE). Bản dựng hiện tại tải trọng số E5 theo MIT và PhoWhisper Tiny theo BSD-3-Clause từ các revision đã ghim. Các thư viện trực tiếp và demo VieNeu-TTS có thông báo riêng.
 Xem [giấy phép và nguồn gốc](docs/license-audit.md) để biết phiên bản, checksum và phạm vi kiểm tra.
