@@ -1,3 +1,17 @@
+<!-- Copyright 2026 HouHackathon-CHP
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License. -->
+
 # Huấn luyện phân loại phản ánh, đánh giá mức khẩn và phát hiện phản ánh trùng
 
 Lệnh này dùng văn bản phản ánh thật đã khử thông tin nhận dạng và quyết định nghiệp vụ đã được con người xác nhận. Người quản lý dữ liệu đối chiếu các tham chiếu trong manifest với bản ghi nguồn, quyền sử dụng cho huấn luyện, kết quả kiểm tra riêng tư và sổ duyệt nhãn. Trang đọc công khai, trường `review_ref` tự điền, điểm tương đồng, độ giống từ khóa hay nhãn do mô hình dự đoán đều thiếu bằng chứng cho bước đối chiếu này. Kiểm tra tự động dưới đây xác minh cấu trúc và các ràng buộc giữa bản ghi. Chỉ người có quyền truy cập bằng chứng gốc mới xác minh được nguồn và quyết định của người duyệt.

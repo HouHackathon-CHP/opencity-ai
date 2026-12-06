@@ -1,3 +1,17 @@
+<!-- Copyright 2026 HouHackathon-CHP
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License. -->
+
 # Đọc xác nhận bằng giọng tiếng Việt trên máy chủ
 
 Ví dụ tạo âm thanh tổng hợp từ câu “Phản ánh của bạn đã được tiếp nhận.” Có thể thay câu bằng `--text`. Bộ chuyển âm vị tiếng Việt xử lý văn bản, rồi mô hình flow-matching VieNeu-TTS v3 Nano 48 triệu tham số và bộ giải mã thần kinh tạo dạng sóng. Đầu ra là WAV PCM 16 bit, mono, 24 kHz, dùng giọng mẫu Adam.
