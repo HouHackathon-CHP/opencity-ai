@@ -37,7 +37,10 @@ def test_health_check(client):
     data = response.json()
     assert data["status"] == "ok"
     assert data["service"] == "opencity-ai"
-    assert "ai_model" in data
+    assert data["ai_model"] == "intfloat/multilingual-e5-small"
+    assert data["model_version"].startswith("multilingual-e5-small-")
+    assert data["voice_model"] == "vinai/PhoWhisper-tiny"
+    assert data["voice_model_version"].startswith("phowhisper-tiny-")
 
 
 def test_analyze_civic_classification(client):
@@ -142,6 +145,13 @@ def test_analyze_spatiotemporal_deduplication(client):
                 "longitude": 105.7900,
                 "created_at": "2026-11-14T08:00:00Z",
             },
+            {
+                "id": "rep_unrelated_nearby",
+                "text": "Tuyến xe buýt Chùa Bộc đổi lộ trình",
+                "latitude": 21.0082,
+                "longitude": 105.8286,
+                "created_at": "2026-11-14T08:15:00Z",
+            },
         ],
         "latitude": 21.0082,
         "longitude": 105.8286,
@@ -155,30 +165,68 @@ def test_analyze_spatiotemporal_deduplication(client):
     # Nearby incident should have high similarity score
     assert data["similar"][0]["id"] == "rep_nearby_same_time"
     assert data["similar"][0]["similarity"] >= 0.5
+    assert [match["id"] for match in data["similar"]] == ["rep_nearby_same_time"]
 
 
-def test_voice_transcription(client):
+def _make_wav_bytes(freq_hz: float = 440.0, channels: int = 1, framerate: int = 16000) -> bytes:
     import io
     import wave
     import numpy as np
 
-    # Generate 1-second in-memory WAV audio for testing
     buf = io.BytesIO()
     with wave.open(buf, "wb") as wf:
-        wf.setnchannels(1)
+        wf.setnchannels(channels)
         wf.setsampwidth(2)
-        wf.setframerate(16000)
-        samples = (np.sin(2 * np.pi * 440 * np.linspace(0, 1, 16000)) * 10000).astype(np.int16)
-        wf.writeframes(samples.tobytes())
-    buf.seek(0)
+        wf.setframerate(framerate)
+        t = np.linspace(0, 1, framerate, endpoint=False)
+        tone = (np.sin(2 * np.pi * freq_hz * t) * 10000).astype(np.int16)
+        if channels > 1:
+            tone = np.repeat(tone[:, None], channels, axis=1).reshape(-1)
+        wf.writeframes(tone.tobytes())
+    return buf.getvalue()
 
-    files = {"audio": ("test.wav", buf.read(), "audio/wav")}
-    response = client.post("/transcribe", files=files)
+
+@pytest.mark.parametrize("path", ["/transcribe", "/api/opencity/reports/voice-transcribe"])
+def test_voice_transcription_with_verified_phowhisper(client, path):
+    wav_bytes = _make_wav_bytes(channels=2, framerate=44100)
+    response = client.post(path, files={"audio": ("test.wav", wav_bytes, "audio/wav")})
     assert response.status_code == 200
     data = response.json()
-    assert "text" in data
-    assert "suggested_title" in data
-    assert "suggested_category" in data
-    assert "duration_seconds" in data
-    assert data["duration_seconds"] > 0
+    assert isinstance(data["text"], str) and len(data["text"]) > 0
+    assert data["suggested_category"] in {"Giao thông", "Hạ tầng", "Môi trường", "Khác"}
+    assert data["suggested_unit"] in {"transport", "infrastructure", "environment", "intake"}
+    assert data["urgency"] in {"high", "normal", "low"}
+    assert data["duration_seconds"] == pytest.approx(1.0, abs=0.05)
+    assert data["model_version"].startswith("phowhisper-tiny-")
+
+
+def test_voice_rejects_invalid_audio_and_unauthenticated_calls(client, monkeypatch):
+    from app.core import security
+
+    assert client.post("/transcribe", files={"audio": ("clip.webm", b"webm-data", "audio/webm")}).status_code == 415
+    assert client.post("/transcribe", files={"audio": ("empty.wav", b"", "audio/wav")}).status_code == 400
+
+    monkeypatch.setattr(security, "INTERNAL_SECRET", "voice-secret")
+    wav_bytes = _make_wav_bytes()
+    assert client.post("/transcribe", files={"audio": ("test.wav", wav_bytes, "audio/wav")}).status_code == 403
+
+
+def test_voice_rejects_truncated_wav(client):
+    wav_bytes = _make_wav_bytes(channels=2)[:-1]
+    response = client.post("/transcribe", files={"audio": ("truncated.wav", wav_bytes, "audio/wav")})
+    assert response.status_code == 422
+
+
+def test_health_reports_when_weights_are_missing(client, monkeypatch, tmp_path):
+    from app.services import embeddings, voice_transcriber
+
+    embeddings.load_encoder.cache_clear()
+    monkeypatch.setattr(embeddings, "MODEL_DIR", tmp_path)
+    assert client.get("/health").status_code == 503
+    embeddings.load_encoder.cache_clear()
+
+    voice_transcriber.load_voice_recognizer.cache_clear()
+    monkeypatch.setattr(voice_transcriber, "VOICE_MODEL_DIR", tmp_path)
+    assert client.get("/health").status_code == 503
+    voice_transcriber.load_voice_recognizer.cache_clear()
 

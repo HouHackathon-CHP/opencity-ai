@@ -12,20 +12,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Spatiotemporal Deduplication Engine: Semantic Embeddings + Haversine Distance + Time Decay."""
+"""Match reports using neural similarity, geographic distance, and time."""
 
 import math
-from collections import Counter
 from datetime import datetime
 
-from app.core.config import DEVICE, TOKEN_PATTERN
 from app.schemas.analysis import Candidate
-from app.services.model_loader import get_ai_engine
 
 
-def tokenize(text: str) -> list[str]:
-    """Tokenize words for fallback similarity."""
-    return [word for word in TOKEN_PATTERN.findall(text.casefold()) if len(word) > 1]
+MIN_DUPLICATE_COSINE = 0.89
 
 
 def haversine_distance_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -51,50 +46,9 @@ def parse_iso_time(ts_str: str | None) -> float | None:
         return None
 
 
-def calculate_semantic_scores(text: str, candidates: list[Candidate]) -> list[float]:
-    """Calculate cosine similarity using PhoBERT sentence embeddings (Head 3) or TF-IDF."""
-    model, tokenizer, _, is_multitask = get_ai_engine()
-
-    if is_multitask and model is not None and tokenizer is not None:
-        try:
-            import torch
-
-            all_texts = [text] + [c.text for c in candidates]
-            enc = tokenizer(all_texts, padding=True, truncation=True, max_length=96, return_tensors="pt")
-            enc = {k: v.to(DEVICE) for k, v in enc.items()}
-            with torch.no_grad():
-                out = model(enc["input_ids"], enc["attention_mask"])
-                embs = out["sentence_embeddings"]
-                q_emb = embs[0:1]
-                cand_embs = embs[1:]
-                cos_sims = torch.mm(cand_embs, q_emb.t()).squeeze(-1).cpu().numpy()
-                return [max(0.0, float(s)) for s in cos_sims]
-        except Exception:
-            pass
-
-    # Fallback to TF-IDF cosine similarity
-    documents = [set(tokenize(text)), *(set(tokenize(item.text)) for item in candidates)]
-    frequencies = Counter(word for document in documents for word in document)
-    count = len(documents)
-
-    def vector(document: set[str]) -> dict[str, float]:
-        return {word: math.log((count + 1) / (frequencies[word] + 1)) + 1 for word in document}
-
-    query = vector(documents[0])
-    query_norm = math.sqrt(sum(value * value for value in query.values()))
-    scores = []
-    for candidate, document in zip(candidates, documents[1:]):
-        other = vector(document)
-        other_norm = math.sqrt(sum(value * value for value in other.values()))
-        score = sum(query.get(word, 0) * other.get(word, 0) for word in document)
-        score = score / (query_norm * other_norm) if query_norm and other_norm else 0.0
-        scores.append(float(score))
-    return scores
-
-
 def find_similar_reports(
-    text: str,
     candidates: list[Candidate],
+    similarities: list[float],
     query_lat: float | None = None,
     query_lon: float | None = None,
     query_time: str | None = None,
@@ -105,12 +59,14 @@ def find_similar_reports(
     if not candidates:
         return []
 
-    semantic_scores = calculate_semantic_scores(text, candidates)
     q_time_sec = parse_iso_time(query_time)
     matches = []
 
-    for idx, candidate in enumerate(candidates):
-        s_sem = semantic_scores[idx] if idx < len(semantic_scores) else 0.0
+    for candidate, cosine in zip(candidates, similarities, strict=True):
+        if cosine < MIN_DUPLICATE_COSINE:
+            continue
+        # E5 similarities typically occupy 0.70–1.00. Rescale before spatial fusion.
+        text_score = (min(cosine, 1.0) - 0.70) / 0.30
 
         # 1. Geographic factor
         has_geo = (
@@ -148,15 +104,15 @@ def find_similar_reports(
 
         # 3. Composite Fusion Score
         if geo_mismatch:
-            final_score = s_sem * 0.20
+            final_score = text_score * 0.20
         elif has_geo and has_time:
-            final_score = 0.50 * s_sem + 0.35 * s_geo + 0.15 * s_time
+            final_score = 0.50 * text_score + 0.35 * s_geo + 0.15 * s_time
         elif has_geo:
-            final_score = 0.60 * s_sem + 0.40 * s_geo
+            final_score = 0.60 * text_score + 0.40 * s_geo
         elif has_time:
-            final_score = 0.80 * s_sem + 0.20 * s_time
+            final_score = 0.80 * text_score + 0.20 * s_time
         else:
-            final_score = s_sem
+            final_score = text_score
 
         if final_score >= threshold:
             matches.append({"id": candidate.id, "similarity": round(final_score, 4)})

@@ -6,12 +6,12 @@ HouHackathon-CHP (https://github.com/HouHackathon-CHP).
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Third-Party Models, Components & Attributions:
-- PhoBERT-base-v2 (VinAI Research) — MIT / Apache-2.0
-- Wav2Vec2-base-vietnamese-250h (nguyenvulebinh) — Apache-2.0
-- Hugging Face Transformers, Safetensors, SentencePiece, python-multipart — Apache-2.0
+- Multilingual E5 Small (intfloat) — MIT
+- PhoWhisper Tiny (VinAI Research) — BSD-3-Clause
+- VieNeu-TTS v3 Nano (demo) — Apache-2.0
+- Hugging Face Transformers, tokenizers, python-multipart — Apache-2.0
+- ONNX Runtime, FastAPI, Pydantic — MIT
 - PyTorch (torch) — BSD-style / Modified BSD
-- FastAPI, Pydantic — MIT
-- Uvicorn, Protobuf — BSD-3-Clause
-- PyAV (av) — BSD-3-Clause / LGPL-2.1+
+- NumPy, Uvicorn — BSD-3-Clause
 
 See docs/license-audit.md for full model, dataset, and dependency license details.

@@ -12,7 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+--find-links https://download.pytorch.org/whl/cpu/torch/
 fastapi==0.115.0
 uvicorn==0.32.0
 pydantic==2.9.2
 python-multipart==0.0.32
+onnxruntime==1.23.2
+tokenizers==0.22.2
+numpy==2.2.6
+torch==2.12.1+cpu
+transformers==5.12.1

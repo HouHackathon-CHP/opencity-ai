@@ -14,28 +14,36 @@
 
 """Health check API router."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from app.core.config import DEVICE, MODEL_VERSION
+from app.core.inference_device import inference_device
+from app.core.model_assets import MODEL_NAME, MODEL_VERSION, VOICE_MODEL_NAME, VOICE_MODEL_VERSION
+from app.receipt_tts.assets import REVISION as TTS_REVISION
+from app.receipt_tts.synthesis import load_readback
 from app.schemas.analysis import HealthResponse
-from app.services.model_loader import get_ai_engine
+from app.services.embeddings import get_encoder
+from app.services.voice_transcriber import get_voice_recognizer
 
 router = APIRouter(tags=["Health"])
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    response_model_exclude_none=True,
+    dependencies=[Depends(get_encoder), Depends(get_voice_recognizer)],
+)
 def health_check() -> HealthResponse:
-    """Return health status, active AI model backbone, and compute device."""
-    model, _, _, is_multitask = get_ai_engine()
-    if model is not None:
-        ai_status = "phobert-base-v2-multitask" if is_multitask else "phobert-base-v2-12labels"
-    else:
-        ai_status = "fallback-nb"
-
+    """Return readiness and the active verified text and voice models."""
+    tts_ready = load_readback() is not None
     return HealthResponse(
         status="ok",
         service="opencity-ai",
-        ai_model=ai_status,
-        device=DEVICE,
-        model_version=MODEL_VERSION if model is not None else "multinomial-nb-bow-v1",
+        ai_model=MODEL_NAME,
+        device=inference_device(),
+        model_version=MODEL_VERSION,
+        voice_model=VOICE_MODEL_NAME,
+        voice_model_version=VOICE_MODEL_VERSION,
+        tts_model="VieNeu-TTS-v3-Nano" if tts_ready else None,
+        tts_model_version=TTS_REVISION if tts_ready else None,
     )

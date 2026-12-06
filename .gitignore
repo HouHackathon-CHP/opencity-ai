@@ -22,3 +22,4 @@ ENV/
 .env
 .pytest_cache/
 .DS_Store
+app/models/

@@ -12,189 +12,233 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Speech-to-Text Voice Transcription Service using Wav2Vec2 Vietnamese (CTC Architecture)."""
+"""Offline Vietnamese speech transcription using PhoWhisper and E5 routing."""
 
+from functools import lru_cache
 import io
-import logging
 import os
 import re
-from typing import Any
+import wave
 
 import numpy as np
+import torch
+from fastapi import HTTPException
+from transformers import WhisperFeatureExtractor, WhisperForConditionalGeneration, WhisperTokenizerFast
 
-from app.core.config import DEVICE, MODELS_DIR
+from app.core.inference_device import inference_device, prepare_cuda
+from app.core.model_assets import VOICE_MODEL_DIR, VOICE_MODEL_FILES, VOICE_MODEL_VERSION, verify_model_files
+from app.schemas.analysis import Example, VoiceTranscribeResponse
 from app.services.civic_classifier import classify_text
-from app.services.model_loader import get_ai_engine
+from app.services.embeddings import TextEncoder
 
-logger = logging.getLogger("opencity.ai.voice")
+SUPPORTED_SAMPLE_RATES = frozenset({8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000})
 
-_voice_model = None
-_voice_processor = None
-WAV2VEC2_LOCAL_DIR = MODELS_DIR / "wav2vec2_vi"
-DEFAULT_MODEL_NAME = "nguyenvulebinh/wav2vec2-base-vietnamese-250h"
-VOICE_MODEL_NAME = os.getenv(
-    "VOICE_MODEL_NAME",
-    os.getenv(
-        "PHOWHISPER_MODEL_NAME",
-        str(WAV2VEC2_LOCAL_DIR) if (WAV2VEC2_LOCAL_DIR / "model.safetensors").exists() else DEFAULT_MODEL_NAME,
-    ),
-)
+UNIT_LABELS = ["transport", "infrastructure", "environment", "intake"]
+UNIT_EXAMPLES = [
+    Example(label="infrastructure", text="đèn đường hỏng không sáng cần sửa chiếu sáng"),
+    Example(label="infrastructure", text="ổ gà mặt đường xuống cấp vỉa hè hư hỏng"),
+    Example(label="infrastructure", text="cống thoát nước tắc ngập đường dây điện hỏng"),
+    Example(label="environment", text="rác thải không được thu gom ô nhiễm mùi hôi"),
+    Example(label="environment", text="cây xanh gãy đổ cành cây nguy hiểm"),
+    Example(label="environment", text="nước thải khói bụi ô nhiễm môi trường"),
+    Example(label="transport", text="ùn tắc giao thông xe cộ kẹt đường"),
+    Example(label="transport", text="đèn tín hiệu giao thông không hoạt động"),
+    Example(label="transport", text="xe buýt chậm tuyến xe lấn chiếm vỉa hè"),
+    Example(label="intake", text="kiến nghị khác cần được tiếp nhận và xem xét"),
+    Example(label="intake", text="thủ tục hành chính thông tin chung cần hỗ trợ"),
+]
+
+URGENCY_LABELS = ["high", "normal", "low"]
+URGENCY_EXAMPLES = [
+    Example(label="high", text="dây điện đứt nguy hiểm có người bị thương cần xử lý khẩn cấp"),
+    Example(label="high", text="cây đổ chắn đường gây tai nạn nguy hiểm ngập sâu cháy nổ"),
+    Example(label="normal", text="đèn đường hỏng rác thải tồn đọng ổ gà cần bảo trì"),
+    Example(label="low", text="đề xuất cải thiện cảnh quan góp ý thêm biển chỉ dẫn"),
+]
+
+UNIT_TO_CATEGORY = {
+    "transport": "Giao thông",
+    "infrastructure": "Hạ tầng",
+    "environment": "Môi trường",
+    "intake": "Khác",
+}
 
 
-def load_voice_model():
-    """Load open-source Wav2Vec2 Vietnamese ASR model trained on 13,000+ hours of speech."""
-    global _voice_model, _voice_processor
-    if _voice_model is not None:
-        return _voice_model, _voice_processor
+class VietnameseSpeechRecognizer:
+    def __init__(
+        self,
+        features: WhisperFeatureExtractor,
+        tokenizer: WhisperTokenizerFast,
+        model: WhisperForConditionalGeneration,
+    ) -> None:
+        self.features = features
+        self.tokenizer = tokenizer
+        self.model = model
+
+    def recognize(self, waveform: np.ndarray, sample_rate: int) -> str:
+        target_rate = self.features.sampling_rate
+        if sample_rate != target_rate:
+            step = sample_rate / target_rate
+            indices = np.arange(max(1, round(len(waveform) / step))) * step
+            waveform = np.interp(indices, np.arange(len(waveform)), waveform).astype(np.float32)
+
+        inputs = self.features(
+            waveform,
+            sampling_rate=target_rate,
+            truncation=False,
+            padding="max_length",
+            return_attention_mask=True,
+            return_tensors="pt",
+        ).to(self.model.device)
+        with torch.inference_mode():
+            tokens = self.model.generate(
+                **inputs,
+                language="vi",
+                task="transcribe",
+                return_timestamps=len(waveform) > self.features.n_samples,
+            )
+        return self.tokenizer.batch_decode(tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
+
+
+@lru_cache(maxsize=1)
+def load_voice_recognizer() -> VietnameseSpeechRecognizer:
+    """Load the verified VinAI PhoWhisper checkpoint on the configured device."""
+    model_path = verify_model_files(VOICE_MODEL_DIR, VOICE_MODEL_FILES)
+    device = inference_device()
+    if device == "cuda":
+        prepare_cuda()
+    torch.set_num_threads(min(4, os.cpu_count() or 1))
+    return VietnameseSpeechRecognizer(
+        WhisperFeatureExtractor.from_pretrained(model_path, local_files_only=True),
+        WhisperTokenizerFast.from_pretrained(model_path, local_files_only=True),
+        WhisperForConditionalGeneration.from_pretrained(
+            model_path, local_files_only=True, use_safetensors=False, weights_only=True
+        ).to(device).eval(),
+    )
+
+
+def get_voice_recognizer() -> VietnameseSpeechRecognizer:
+    """FastAPI dependency ensuring the pinned PhoWhisper model is ready."""
+    try:
+        return load_voice_recognizer()
+    except (OSError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail="Verified voice model files are unavailable.") from exc
+
+
+def decode_wav_audio(audio_bytes: bytes) -> tuple[np.ndarray, int, float]:
+    """Decode uncompressed PCM WAV bytes into a normalized mono float32 waveform."""
+    if len(audio_bytes) < 12 or audio_bytes[:4] != b"RIFF" or audio_bytes[8:12] != b"WAVE":
+        raise HTTPException(
+            status_code=415,
+            detail="Định dạng âm thanh chưa được hỗ trợ. Vui lòng gửi tệp WAV PCM.",
+        )
 
     try:
-        from transformers import AutoModelForCTC, AutoProcessor
+        with wave.open(io.BytesIO(audio_bytes), "rb") as wf:
+            channels = wf.getnchannels()
+            sampwidth = wf.getsampwidth()
+            framerate = wf.getframerate()
+            nframes = wf.getnframes()
+            comptype = wf.getcomptype()
+            raw = wf.readframes(nframes)
+    except (wave.Error, EOFError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Tệp WAV không hợp lệ hoặc bị hỏng.") from exc
 
-        logger.info("Loading Vietnamese ASR model (Wav2Vec2): %s onto %s...", VOICE_MODEL_NAME, DEVICE)
-        _voice_processor = AutoProcessor.from_pretrained(VOICE_MODEL_NAME)
-        model = AutoModelForCTC.from_pretrained(VOICE_MODEL_NAME)
-        model.to(DEVICE)
-        model.eval()
-        _voice_model = model
-        logger.info("Wav2Vec2 Vietnamese ASR model loaded successfully.")
-    except Exception as exc:
-        logger.warning("Could not load Wav2Vec2 model (%s). Voice service in fallback mode.", exc)
-        _voice_model = None
-        _voice_processor = None
+    if comptype != "NONE" or channels < 1 or sampwidth not in {1, 2, 3, 4}:
+        raise HTTPException(status_code=422, detail="Chỉ hỗ trợ WAV PCM 8/16/24/32-bit.")
+    if len(raw) != nframes * channels * sampwidth:
+        raise HTTPException(status_code=422, detail="Tệp WAV thiếu dữ liệu mẫu.")
+    if framerate not in SUPPORTED_SAMPLE_RATES:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Tần số lấy mẫu {framerate} Hz không được hỗ trợ.",
+        )
 
-    return _voice_model, _voice_processor
+    if sampwidth == 1:
+        samples = (np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128.0) / 128.0
+    elif sampwidth == 2:
+        samples = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
+    elif sampwidth == 3:
+        raw_u8 = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 3)
+        signed = (
+            raw_u8[:, 0].astype(np.int32)
+            | (raw_u8[:, 1].astype(np.int32) << 8)
+            | (raw_u8[:, 2].astype(np.int32) << 16)
+        )
+        signed = np.where(signed & 0x800000, signed - 0x1000000, signed)
+        samples = signed.astype(np.float32) / 8388608.0
+    else:
+        samples = np.frombuffer(raw, dtype="<i4").astype(np.float32) / 2147483648.0
 
+    if channels > 1:
+        samples = samples.reshape(-1, channels).mean(axis=1).astype(np.float32)
 
-# Backward-compatible aliases
-load_phowhisper = load_voice_model
-load_whisper = load_voice_model
+    if samples.size == 0:
+        raise HTTPException(status_code=422, detail="Tệp âm thanh không chứa dữ liệu mẫu.")
 
-
-def decode_audio_to_16k_mono(audio_bytes: bytes) -> tuple[np.ndarray, float]:
-    """Decode audio bytes (WAV, WebM, MP3, OGG, M4A) to 16kHz float32 mono numpy array with volume normalization."""
-    import av
-
-    container = av.open(io.BytesIO(audio_bytes))
-    if not container.streams.audio:
-        raise ValueError("No audio stream found in the uploaded file.")
-
-    stream = container.streams.audio[0]
-    resampler = av.AudioResampler(format="fltp", layout="mono", rate=16000)
-    audio_frames = []
-
-    for frame in container.decode(stream):
-        resampled = resampler.resample(frame)
-        if resampled:
-            for r in resampled:
-                audio_frames.append(r.to_ndarray())
-
-    # Flush all remaining frames in the resampler buffer to prevent dropping initial/final words
-    flushed = resampler.resample(None)
-    if flushed:
-        for r in flushed:
-            audio_frames.append(r.to_ndarray())
-
-    if not audio_frames:
-        return np.zeros(16000, dtype=np.float32), 1.0
-
-    audio_data = np.concatenate(audio_frames, axis=1)[0].astype(np.float32)
-
-    # Normalize audio gain so soft microphone recording doesn't cause consonant/vowel distortion
-    max_amp = float(np.abs(audio_data).max())
+    max_amp = float(np.abs(samples).max())
     if max_amp > 1e-4:
-        audio_data = (audio_data / max_amp) * 0.95
+        samples = (samples / max_amp) * 0.9
 
-    duration_seconds = round(len(audio_data) / 16000.0, 2)
-    return audio_data, duration_seconds
+    duration = round(len(samples) / float(framerate), 2)
+    return samples.astype(np.float32, copy=False), framerate, duration
 
 
 def generate_suggested_title(text: str) -> str:
-    """Generate a concise title from transcribed civic report text."""
-    clean = text.strip()
-    clean = re.sub(r"^(tôi muốn phản ánh là|tôi xin phản ánh|phản ánh là|báo cáo là)\s+", "", clean, flags=re.I)
-    # Take first sentence or first 12 words
-    sentences = re.split(r"[.?!;\n]", clean)
-    first_sentence = sentences[0].strip() if sentences else clean
+    """Extract a concise civic report title from spoken Vietnamese transcription."""
+    clean = " ".join(text.split())
+    clean = re.sub(
+        r"^(tôi muốn phản ánh là|tôi xin phản ánh|phản ánh là|báo cáo là)\s+",
+        "",
+        clean,
+        flags=re.I,
+    )
+    first_sentence = re.split(r"[.?!;\n]", clean)[0].strip() if clean else ""
     words = first_sentence.split()
     if len(words) > 10:
         return " ".join(words[:10]) + "…"
     return first_sentence[:80] if first_sentence else "Phản ánh bằng giọng nói"
 
 
-UNIT_TO_VIETNAMESE = {
-    "transport": "Giao thông",
-    "infrastructure": "Hạ tầng & chiếu sáng",
-    "environment": "Môi trường & cây xanh",
-    "intake": "Tiếp nhận chung",
-}
+def _classify_transcript(encoder: TextEncoder, text: str, labels: list[str], examples: list[Example], default: str) -> str:
+    scores = encoder.similarities(text, [item.text for item in examples])
+    ranked, signals = classify_text(labels, examples, scores)
+    return ranked[0]["label"] if signals and ranked else default
 
 
-def transcribe_audio(audio_bytes: bytes) -> dict[str, Any]:
-    """Transcribe audio into text using Wav2Vec2 Vietnamese CTC and infer civic routing."""
-    model, processor = load_voice_model()
-    audio_data, duration = decode_audio_to_16k_mono(audio_bytes)
+def transcribe_audio(
+    audio_bytes: bytes, encoder: TextEncoder, recognizer: VietnameseSpeechRecognizer
+) -> VoiceTranscribeResponse:
+    """Transcribe WAV speech via PhoWhisper and suggest unit and urgency via E5."""
+    waveform, sample_rate, duration = decode_wav_audio(audio_bytes)
 
-    if model is None or processor is None:
-        return {
-            "text": "Không thể xử lý âm thanh (mô hình chưa sẵn sàng).",
-            "suggested_title": "Phản ánh bằng giọng nói",
-            "suggested_category": "Tiếp nhận chung",
-            "suggested_unit": "intake",
-            "urgency": "normal",
-            "duration_seconds": duration,
-        }
+    if float(np.abs(waveform).max()) < 1e-4:
+        return VoiceTranscribeResponse(
+            text="Không phát hiện giọng nói rõ ràng.",
+            suggested_title="Phản ánh bằng giọng nói",
+            suggested_category="Khác",
+            suggested_unit="intake",
+            urgency="normal",
+            duration_seconds=duration,
+            model_version=VOICE_MODEL_VERSION,
+        )
 
-    max_amp = float(np.abs(audio_data).max()) if len(audio_data) > 0 else 0.0
-    if max_amp < 0.005 or duration < 0.3:
-        return {
-            "text": "Âm thanh không rõ hoặc có nhiều tiếng ồn.",
-            "suggested_title": "Phản ánh bằng giọng nói",
-            "suggested_category": "Tiếp nhận chung",
-            "suggested_unit": "intake",
-            "urgency": "normal",
-            "duration_seconds": duration,
-        }
-
-    import torch
-
-    inputs = processor(audio_data, sampling_rate=16000, return_tensors="pt")
-    input_values = inputs.input_values.to(DEVICE)
-
-    with torch.no_grad():
-        logits = model(input_values).logits
-        pred_ids = torch.argmax(logits, dim=-1)
-        raw_text = processor.batch_decode(pred_ids)[0].strip()
-
-    # Format transcribed Vietnamese text with proper capitalization and punctuation
-    if raw_text:
-        transcription = raw_text[0].upper() + raw_text[1:]
-        if not transcription.endswith((".", "!", "?")):
-            transcription += "."
+    raw_text = recognizer.recognize(waveform, sample_rate=sample_rate)
+    transcription = " ".join(raw_text.split())
+    if not transcription:
+        transcription = "Âm thanh không rõ hoặc không có lời nói."
+        top_unit = "intake"
+        urgency = "normal"
     else:
-        transcription = "Âm thanh không rõ hoặc có nhiều tiếng ồn."
+        top_unit = _classify_transcript(encoder, transcription, UNIT_LABELS, UNIT_EXAMPLES, "intake")
+        urgency = _classify_transcript(encoder, transcription, URGENCY_LABELS, URGENCY_EXAMPLES, "normal")
 
-    # Run PhoBERT Multi-Task on the transcribed text for instant civic routing
-    ranked_units, _ = classify_text(
-        transcription,
-        ["transport", "infrastructure", "environment", "intake"],
-        [],
+    return VoiceTranscribeResponse(
+        text=transcription,
+        suggested_title=generate_suggested_title(transcription),
+        suggested_category=UNIT_TO_CATEGORY.get(top_unit, "Khác"),
+        suggested_unit=top_unit,
+        urgency=urgency,
+        duration_seconds=duration,
+        model_version=VOICE_MODEL_VERSION,
     )
-    ranked_urgency, _ = classify_text(
-        transcription,
-        ["high", "normal", "low"],
-        [],
-    )
-
-    top_unit = ranked_units[0]["label"] if ranked_units else "intake"
-    urgency = ranked_urgency[0]["label"] if ranked_urgency else "normal"
-    suggested_category = UNIT_TO_VIETNAMESE.get(top_unit, "Tiếp nhận chung")
-    suggested_title = generate_suggested_title(transcription)
-
-    return {
-        "text": transcription,
-        "suggested_title": suggested_title,
-        "suggested_category": suggested_category,
-        "suggested_unit": top_unit,
-        "urgency": urgency,
-        "duration_seconds": duration,
-    }
