@@ -7,6 +7,13 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### Bảo trì
+- **compliance**: REUSE/SPDX headers and community templates - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [769af94](https://github.com/HouHackathon-CHP/opencity-ai/commit/769af944147c372a4cfabc7ac3421a3abe84d360)
+
+### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [32112ab](https://github.com/HouHackathon-CHP/opencity-ai/commit/32112ab3fd7e0e8afd97a968cf7a1e29a08b7efa)
+## [1.2.2] - 2026-12-06
+
 ### CI/CD
 - **changelog**: only commit the changelog from branch runs - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [970fa75](https://github.com/HouHackathon-CHP/opencity-ai/commit/970fa75162cd875961b8b7a6de19be4a89d0374d)
 ## [1.2.0] - 2026-12-06
