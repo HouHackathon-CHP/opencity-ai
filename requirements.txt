@@ -4,7 +4,7 @@
 --find-links https://download.pytorch.org/whl/cpu/torch/
 fastapi==0.115.0
 uvicorn==0.32.0
-pydantic==2.9.2
+pydantic==2.14.4
 python-multipart==0.0.32
 onnxruntime==1.23.2
 tokenizers==0.22.2
