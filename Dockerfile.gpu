@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 HouHackathon-CHP
 # SPDX-License-Identifier: Apache-2.0
 FROM python:3.12-slim@sha256:cb33f7f771ecec2ef1225cf39b159591a040391bd73e4c01f00fdfc4c47611d2 AS cuda-runtime
 WORKDIR /service
@@ -23,7 +24,7 @@ RUN python -m scripts.fetch_embedding_model \
 FROM cuda-runtime
 COPY app ./app
 COPY LICENSE ./LICENSE
-COPY LICENSES ./LICENSES
+COPY third_party/licenses ./third_party/licenses
 COPY --from=assets /opt/opencity/models /opt/opencity/models
 # ONNX Runtime imports libcudart before the app starts PyTorch.
 RUN find /usr/local/lib/python3.12/site-packages/nvidia -type f -name '*.so*' -printf '%h\n' \

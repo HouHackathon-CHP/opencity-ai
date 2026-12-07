@@ -1,16 +1,5 @@
-<!-- Copyright 2026 HouHackathon-CHP
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License. -->
+<!-- SPDX-FileCopyrightText: 2026 HouHackathon-CHP
+     SPDX-License-Identifier: Apache-2.0 -->
 
 # Giấy phép dịch vụ OpenCity AI
 
@@ -40,9 +29,9 @@ Ghi công mô hình:
 - Thanh-Thien Le, Linh The Nguyen và Dat Quoc Nguyen (VinAI) theo [PhoWhisper, ICLR 2024 Tiny Papers](https://github.com/VinAIResearch/PhoWhisper#citation).
 - Alec Radford và cộng sự (OpenAI) theo [bài báo Robust Speech Recognition via Large-Scale Weak Supervision](https://arxiv.org/abs/2212.04356).
 
-Model card E5 chỉ rõ mô hình nền [Microsoft Multilingual MiniLM](https://huggingface.co/microsoft/Multilingual-MiniLM-L12-H384) cũng mang nhãn MIT. Image kèm [thông báo MIT của UniLM](../LICENSES/Microsoft-UniLM-MIT.txt) từ [kho tác giả E5 và MiniLM](https://github.com/microsoft/unilm/blob/master/LICENSE).
+Model card E5 chỉ rõ mô hình nền [Microsoft Multilingual MiniLM](https://huggingface.co/microsoft/Multilingual-MiniLM-L12-H384) cũng mang nhãn MIT. Image kèm [thông báo MIT của UniLM](../third_party/licenses/Microsoft-UniLM-MIT.txt) từ [kho tác giả E5 và MiniLM](https://github.com/microsoft/unilm/blob/master/LICENSE).
 
-VinAI tinh chỉnh PhoWhisper từ Whisper của OpenAI. [Model card Whisper Tiny](https://huggingface.co/openai/whisper-tiny) ghi Apache-2.0, còn [kho gốc OpenAI](https://github.com/openai/whisper#license) công bố mã và trọng số theo MIT. Image kèm toàn văn [Apache-2.0](../LICENSE), [BSD-3-Clause của VinAI](../LICENSES/PhoWhisper-BSD-3-Clause.txt) và [MIT của OpenAI](../LICENSES/OpenAI-Whisper-MIT.txt).
+VinAI tinh chỉnh PhoWhisper từ Whisper của OpenAI. [Model card Whisper Tiny](https://huggingface.co/openai/whisper-tiny) ghi Apache-2.0, còn [kho gốc OpenAI](https://github.com/openai/whisper#license) công bố mã và trọng số theo MIT. Image kèm toàn văn [Apache-2.0](../LICENSE), [BSD-3-Clause của VinAI](../third_party/licenses/PhoWhisper-BSD-3-Clause.txt) và [MIT của OpenAI](../third_party/licenses/OpenAI-Whisper-MIT.txt).
 
 `scripts/check_direct_licenses.py` đối chiếu các phụ thuộc Python trực tiếp đã ghim với
 metadata của gói cài đặt. Các kết luận về mô hình dựa trên thông báo do upstream công bố. Phạm vi rà soát này là tệp mô hình đã ghim và phụ thuộc Python trực tiếp. Dữ liệu huấn luyện, phụ thuộc gián tiếp và các gói hệ điều hành trong image cần được xem theo giấy phép riêng.

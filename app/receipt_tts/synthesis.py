@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 HouHackathon-CHP
 # SPDX-License-Identifier: Apache-2.0
 # Preset-only adaptation of the VieNeu-TTS v3 Nano sampling procedure.
 # Original project by Phạm Nguyễn Ngọc Bảo. See NOTICE.md.

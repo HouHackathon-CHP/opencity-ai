@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 HouHackathon-CHP
+     SPDX-License-Identifier: Apache-2.0 -->
+
 # Nguồn và giấy phép
 
 **Mô hình và codec.** VieNeu-TTS v3 Nano (preview), tác giả Phạm Nguyễn Ngọc Bảo, Apache-2.0. Bản ví dụ dùng bốn đồ thị ONNX của tác giả cho bộ mã hóa văn bản, dự đoán thời lượng, trường vận tốc và bộ giải mã âm thanh VieNeu-Codec-Nano. Gói cũng dùng `config.json` và `constants.npz`. FAQ của tác giả xác nhận giấy phép cho các tài sản này, quyền của người cung cấp giọng mẫu và quyền sử dụng âm thanh tổng hợp thương mại. Tác giả chưa công bố đầy đủ quy trình thu thập tập huấn luyện. [Thẻ mô hình tại revision đã khóa](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Nano/blob/aba295eb96a6fa6003ebe417cc1f2802a7adc1dc/README.md)

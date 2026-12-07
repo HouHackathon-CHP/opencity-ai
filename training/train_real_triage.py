@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 HouHackathon-CHP
 # SPDX-License-Identifier: Apache-2.0
 """Fit category, urgency and duplicate heads on reviewed records, using one CUDA device."""
 

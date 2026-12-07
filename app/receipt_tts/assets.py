@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 HouHackathon-CHP
 # SPDX-License-Identifier: Apache-2.0
 """Fetch the preset-only VieNeu Nano assets into a user-supplied directory."""
 
