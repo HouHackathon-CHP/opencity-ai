@@ -7,10 +7,18 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 
 ## Chưa phát hành
 
+### CI/CD
+- **cd**: separate staging and production SSH deploy - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [23ab025](https://github.com/HouHackathon-CHP/opencity-ai/commit/23ab025d5bcf22ce54d5cad32c5f66c55a9d2acb)
+
+### Các thay đổi khác
+- Merge pull request #12 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [1a94baa](https://github.com/HouHackathon-CHP/opencity-ai/commit/1a94baa0ecf32871bacefaa01f37ddef0420cb82)
+## [1.2.3] - 2026-12-07
+
 ### Bảo trì
 - **compliance**: REUSE/SPDX headers and community templates - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [769af94](https://github.com/HouHackathon-CHP/opencity-ai/commit/769af944147c372a4cfabc7ac3421a3abe84d360)
 
 ### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [aa3c03e](https://github.com/HouHackathon-CHP/opencity-ai/commit/aa3c03edd6fd0d8bcc4e033a3eeabbc71ebaeaf6)
 - **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [32112ab](https://github.com/HouHackathon-CHP/opencity-ai/commit/32112ab3fd7e0e8afd97a968cf7a1e29a08b7efa)
 ## [1.2.2] - 2026-12-06
 
