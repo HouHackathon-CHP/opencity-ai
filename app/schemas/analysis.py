@@ -25,7 +25,7 @@ class AnalysisRequest(BaseModel):
     """Incoming request for civic unit triage and incident deduplication."""
     text: str = Field(min_length=5, max_length=4000)
     labels: list[str] = Field(min_length=2, max_length=20)
-    examples: list[Example] = Field(min_length=2, max_length=120)
+    examples: list[Example] = Field(default_factory=list, max_length=120)
     candidates: list[Candidate] = Field(default_factory=list, max_length=150)
     latitude: float | None = None
     longitude: float | None = None
@@ -51,10 +51,11 @@ class AnalysisResponse(BaseModel):
 
 class VoiceTranscribeResponse(BaseModel):
     text: str
+    alternatives: list[str] = Field(default_factory=list)
     suggested_title: str
-    suggested_category: str
-    suggested_unit: str
-    urgency: str
+    suggested_category: str | None
+    suggested_unit: str | None
+    urgency: str | None
     duration_seconds: float
     model_version: str
 

@@ -9,24 +9,24 @@ from pathlib import Path
 
 MODEL_NAME = "intfloat/multilingual-e5-small"
 MODEL_REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
-MODEL_VERSION = f"multilingual-e5-small-{MODEL_REVISION[:7]}-v1"
+MODEL_VERSION = f"multilingual-e5-small-{MODEL_REVISION[:7]}-v2"
 MODEL_DIR = Path(os.getenv("OPENCITY_MODEL_DIR", Path.home() / ".cache/opencity/e5-small"))
 MODEL_FILES = {
     "model.onnx": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
     "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
 }
 
-VOICE_MODEL_NAME = "vinai/PhoWhisper-tiny"
-VOICE_MODEL_REVISION = "cc51d32be916efebde04ff549854fa1741cb5c02"
-VOICE_MODEL_VERSION = f"phowhisper-tiny-{VOICE_MODEL_REVISION[:7]}"
-VOICE_MODEL_DIR = Path(os.getenv("OPENCITY_VOICE_MODEL_DIR", Path.home() / ".cache/opencity/phowhisper-tiny"))
+VOICE_MODEL_NAME = "vinai/PhoWhisper-base"
+VOICE_MODEL_REVISION = "7ebdb9e88f5cc5271fb88f4d642c82ff9388650e"
+VOICE_MODEL_VERSION = f"phowhisper-base-{VOICE_MODEL_REVISION[:7]}"
+VOICE_MODEL_DIR = Path(os.getenv("OPENCITY_VOICE_MODEL_DIR", Path.home() / ".cache/opencity/phowhisper-base"))
 VOICE_MODEL_FILES = {
-    "pytorch_model.bin": "d2ce792bf53cf5854959034b66818cd59d65d356cf64f81bffab8791b7122714",
-    "config.json": "61a12d4f8720d964d934a3b6419de2974c397e10754b94773dad7b27e91e9bd1",
-    "generation_config.json": "5c4dc0383daf8ff747a59258ab43eb94f5449387b0c96829e1423c438d7e768a",
+    "pytorch_model.bin": "910b9e8875497078efa83dc506ea7ee378e4e759a206ceecbf23e088aec9b9f8",
+    "config.json": "c75f5d458f497b7ea8748ab0c857db7ce2fd274b64cc70df30b17cb84723caf0",
+    "generation_config.json": "b7e529b1281934e5b029058c1947e05475f90907f36bde98b93f4b42ab90b73f",
     "preprocessor_config.json": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
     "tokenizer.json": "c218b12acbc2168cad951ae8a8c8d345df09dfa63b787214d4ac27762170fd7b",
-    "tokenizer_config.json": "14f84bdf4b9ecdbd4738ddc81c17a1baedfc02bb93c6e049c951e15a1b40b70d",
+    "tokenizer_config.json": "60f582a7f2855456bba9be70140f51be7c64e88e1258d80e10f17cd4a49e0e7d",
     "normalizer.json": "bf1c507dc8724ca9cf9903640dacfb69dae2f00edee4f21ceba106a7392f26dd",
     "special_tokens_map.json": "b0aac6950381c4ae2f60b3f0fab04bcfe399a6a320cb3e4c7aee2d52924d733e",
     "added_tokens.json": "ce949fe720c14311cb6c446e69cfe340dc669d7b006077a6feed6ae571dd7e88",

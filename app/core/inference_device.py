@@ -2,11 +2,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """Resolve the requested inference device and check ONNX provider selection."""
 
+from __future__ import annotations
+
 from functools import lru_cache
 import os
 from pathlib import Path
 
-import onnxruntime as ort
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import onnxruntime as ort
 
 
 def inference_device() -> str:
@@ -18,6 +23,7 @@ def inference_device() -> str:
 
 @lru_cache(maxsize=1)
 def prepare_cuda() -> None:
+    import onnxruntime as ort
     import torch
 
     if not torch.cuda.is_available() or "CUDAExecutionProvider" not in ort.get_available_providers():
@@ -26,6 +32,8 @@ def prepare_cuda() -> None:
 
 
 def onnx_session(path: Path, options: ort.SessionOptions) -> ort.InferenceSession:
+    import onnxruntime as ort
+
     provider = "CPUExecutionProvider"
     providers = [provider]
     if inference_device() == "cuda":

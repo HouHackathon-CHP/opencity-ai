@@ -3,7 +3,10 @@
 
 """Offline Vietnamese speech transcription using PhoWhisper and E5 routing."""
 
+from __future__ import annotations
+
 from functools import lru_cache
+from typing import TYPE_CHECKING
 import io
 import os
 import re
@@ -16,34 +19,13 @@ from transformers import WhisperFeatureExtractor, WhisperForConditionalGeneratio
 
 from app.core.inference_device import inference_device, prepare_cuda
 from app.core.model_assets import VOICE_MODEL_DIR, VOICE_MODEL_FILES, VOICE_MODEL_VERSION, verify_model_files
-from app.schemas.analysis import Example, VoiceTranscribeResponse
-from app.services.civic_classifier import classify_text
-from app.services.embeddings import TextEncoder
+from app.schemas.analysis import VoiceTranscribeResponse
+from app.services.civic_classifier import classify_text, references
+
+if TYPE_CHECKING:
+    from app.services.embeddings import TextEncoder
 
 SUPPORTED_SAMPLE_RATES = frozenset({8000, 11025, 16000, 22050, 24000, 32000, 44100, 48000})
-
-UNIT_LABELS = ["transport", "infrastructure", "environment", "intake"]
-UNIT_EXAMPLES = [
-    Example(label="infrastructure", text="đèn đường hỏng không sáng cần sửa chiếu sáng"),
-    Example(label="infrastructure", text="ổ gà mặt đường xuống cấp vỉa hè hư hỏng"),
-    Example(label="infrastructure", text="cống thoát nước tắc ngập đường dây điện hỏng"),
-    Example(label="environment", text="rác thải không được thu gom ô nhiễm mùi hôi"),
-    Example(label="environment", text="cây xanh gãy đổ cành cây nguy hiểm"),
-    Example(label="environment", text="nước thải khói bụi ô nhiễm môi trường"),
-    Example(label="transport", text="ùn tắc giao thông xe cộ kẹt đường"),
-    Example(label="transport", text="đèn tín hiệu giao thông không hoạt động"),
-    Example(label="transport", text="xe buýt chậm tuyến xe lấn chiếm vỉa hè"),
-    Example(label="intake", text="kiến nghị khác cần được tiếp nhận và xem xét"),
-    Example(label="intake", text="thủ tục hành chính thông tin chung cần hỗ trợ"),
-]
-
-URGENCY_LABELS = ["high", "normal", "low"]
-URGENCY_EXAMPLES = [
-    Example(label="high", text="dây điện đứt nguy hiểm có người bị thương cần xử lý khẩn cấp"),
-    Example(label="high", text="cây đổ chắn đường gây tai nạn nguy hiểm ngập sâu cháy nổ"),
-    Example(label="normal", text="đèn đường hỏng rác thải tồn đọng ổ gà cần bảo trì"),
-    Example(label="low", text="đề xuất cải thiện cảnh quan góp ý thêm biển chỉ dẫn"),
-]
 
 UNIT_TO_CATEGORY = {
     "transport": "Giao thông",
@@ -51,6 +33,16 @@ UNIT_TO_CATEGORY = {
     "environment": "Môi trường",
     "intake": "Khác",
 }
+
+
+def distinct_transcripts(decoded: list[str]) -> list[str]:
+    variants = {}
+    for sentence in decoded:
+        text = " ".join(sentence.split())
+        key = " ".join(re.findall(r"\w+", text.casefold()))
+        if key:
+            variants.setdefault(key, text)
+    return list(variants.values())
 
 
 class VietnameseSpeechRecognizer:
@@ -64,15 +56,20 @@ class VietnameseSpeechRecognizer:
         self.tokenizer = tokenizer
         self.model = model
 
-    def recognize(self, waveform: np.ndarray, sample_rate: int) -> str:
+    def recognize(self, waveform: np.ndarray, sample_rate: int) -> list[str]:
         target_rate = self.features.sampling_rate
         if sample_rate != target_rate:
             step = sample_rate / target_rate
             indices = np.arange(max(1, round(len(waveform) / step))) * step
             waveform = np.interp(indices, np.arange(len(waveform)), waveform).astype(np.float32)
 
+        # A short lead-in changes the alignment of the first syllable. Decode
+        # both alignments in one batch and keep only distinct hypotheses.
+        clips = [waveform]
+        if len(waveform) <= target_rate * 8:
+            clips.append(np.pad(waveform, (target_rate // 5, 0)))
         inputs = self.features(
-            waveform,
+            clips,
             sampling_rate=target_rate,
             truncation=False,
             padding="max_length",
@@ -84,9 +81,12 @@ class VietnameseSpeechRecognizer:
                 **inputs,
                 language="vi",
                 task="transcribe",
+                num_beams=4,
+                do_sample=False,
                 return_timestamps=len(waveform) > self.features.n_samples,
             )
-        return self.tokenizer.batch_decode(tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False)[0]
+        decoded = self.tokenizer.batch_decode(tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False)
+        return distinct_transcripts(decoded)
 
 
 @lru_cache(maxsize=1)
@@ -166,8 +166,9 @@ def decode_wav_audio(audio_bytes: bytes) -> tuple[np.ndarray, int, float]:
         raise HTTPException(status_code=422, detail="Tệp âm thanh không chứa dữ liệu mẫu.")
 
     max_amp = float(np.abs(samples).max())
-    if max_amp > 1e-4:
-        samples = (samples / max_amp) * 0.9
+    if max_amp > 0:
+        # Bound gain so quiet microphone noise is not amplified to full scale.
+        samples *= min(4.0, 0.9 / max_amp)
 
     duration = round(len(samples) / float(framerate), 2)
     return samples.astype(np.float32, copy=False), framerate, duration
@@ -186,13 +187,7 @@ def generate_suggested_title(text: str) -> str:
     words = first_sentence.split()
     if len(words) > 10:
         return " ".join(words[:10]) + "…"
-    return first_sentence[:80] if first_sentence else "Phản ánh bằng giọng nói"
-
-
-def _classify_transcript(encoder: TextEncoder, text: str, labels: list[str], examples: list[Example], default: str) -> str:
-    scores = encoder.similarities(text, [item.text for item in examples])
-    ranked, signals = classify_text(labels, examples, scores)
-    return ranked[0]["label"] if signals and ranked else default
+    return first_sentence[:80]
 
 
 def transcribe_audio(
@@ -201,31 +196,31 @@ def transcribe_audio(
     """Transcribe WAV speech via PhoWhisper and suggest unit and urgency via E5."""
     waveform, sample_rate, duration = decode_wav_audio(audio_bytes)
 
-    if float(np.abs(waveform).max()) < 1e-4:
+    variants = []
+    if float(np.abs(waveform).max()) >= 1e-4:
+        variants = recognizer.recognize(waveform, sample_rate=sample_rate)
+    if not variants:
         return VoiceTranscribeResponse(
-            text="Không phát hiện giọng nói rõ ràng.",
-            suggested_title="Phản ánh bằng giọng nói",
-            suggested_category="Khác",
-            suggested_unit="intake",
-            urgency="normal",
-            duration_seconds=duration,
-            model_version=VOICE_MODEL_VERSION,
+            text="", suggested_title="", suggested_category=None, suggested_unit=None,
+            urgency=None, duration_seconds=duration, model_version=VOICE_MODEL_VERSION,
         )
 
-    raw_text = recognizer.recognize(waveform, sample_rate=sample_rate)
-    transcription = " ".join(raw_text.split())
-    if not transcription:
-        transcription = "Âm thanh không rõ hoặc không có lời nói."
-        top_unit = "intake"
-        urgency = "normal"
-    else:
-        top_unit = _classify_transcript(encoder, transcription, UNIT_LABELS, UNIT_EXAMPLES, "intake")
-        urgency = _classify_transcript(encoder, transcription, URGENCY_LABELS, URGENCY_EXAMPLES, "normal")
+    transcription = variants[0]
+    units = list(UNIT_TO_CATEGORY)
+    levels = ["high", "normal", "low"]
+    unit_refs = references(units, [])
+    urgency_refs = references(levels, [])
+    scores = encoder.similarities(transcription, [item.text for item in unit_refs + urgency_refs])
+    ranked_units, unit_signals = classify_text(units, unit_refs, scores[:len(unit_refs)])
+    ranked_levels, urgency_signals = classify_text(levels, urgency_refs, scores[len(unit_refs):])
+    top_unit = ranked_units[0]["label"] if unit_signals else None
+    urgency = ranked_levels[0]["label"] if urgency_signals else None
 
     return VoiceTranscribeResponse(
         text=transcription,
+        alternatives=variants[1:],
         suggested_title=generate_suggested_title(transcription),
-        suggested_category=UNIT_TO_CATEGORY.get(top_unit, "Khác"),
+        suggested_category=UNIT_TO_CATEGORY[top_unit] if top_unit else None,
         suggested_unit=top_unit,
         urgency=urgency,
         duration_seconds=duration,

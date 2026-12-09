@@ -7,7 +7,7 @@ Licensed under the Apache License, Version 2.0 (see LICENSE).
 
 Third-Party Models, Components & Attributions:
 - Multilingual E5 Small (intfloat) — MIT
-- PhoWhisper Tiny (VinAI Research) — BSD-3-Clause
+- PhoWhisper Base (VinAI Research) — BSD-3-Clause
 - VieNeu-TTS v3 Nano (demo) — Apache-2.0
 - Hugging Face Transformers, tokenizers, python-multipart — Apache-2.0
 - ONNX Runtime, FastAPI, Pydantic — MIT

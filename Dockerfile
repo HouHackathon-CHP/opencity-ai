@@ -8,10 +8,10 @@ WORKDIR /service
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
-COPY LICENSE ./LICENSE
+COPY LICENSE NOTICE ./
 COPY scripts/fetch_embedding_model.py scripts/fetch_voice_model.py ./scripts/
 ENV OPENCITY_MODEL_DIR=/opt/opencity/models/e5-small
-ENV OPENCITY_VOICE_MODEL_DIR=/opt/opencity/models/phowhisper-tiny
+ENV OPENCITY_VOICE_MODEL_DIR=/opt/opencity/models/phowhisper-base
 RUN python -m scripts.fetch_embedding_model && python -m scripts.fetch_voice_model
 COPY third_party/licenses ./third_party/licenses
 
