@@ -5,11 +5,28 @@
 
 import math
 
+from app.core.config import MIN_REFERENCE_SIMILARITY
 from app.schemas.analysis import Example
 
 
-MIN_REFERENCE_SIMILARITY = 0.78
 SOFTMAX_TEMPERATURE = 0.05
+
+
+# Label meanings used by E5 when a tenant has little or no reviewed history.
+LABEL_DESCRIPTIONS = {
+    "infrastructure": "Hạ tầng kỹ thuật, tình trạng công trình, mặt đường, chiếu sáng và thoát nước.",
+    "environment": "Môi trường đô thị, vệ sinh, chất thải, chất lượng nước, không khí và cây xanh.",
+    "transport": "Giao thông, an toàn đi lại, va chạm, điều tiết phương tiện và vận tải công cộng.",
+    "intake": "Tiếp nhận kiến nghị chung và thủ tục hành chính đô thị.",
+    "high": "Nguy cơ tức thời đối với tính mạng, sức khỏe hoặc an toàn; cần can thiệp khẩn cấp.",
+    "normal": "Sự cố đang ảnh hưởng đến sinh hoạt hoặc dịch vụ, cần xử lý theo quy trình thường xuyên.",
+    "low": "Góp ý cải thiện về lâu dài, có thể lên kế hoạch, ít ảnh hưởng hiện tại.",
+}
+
+
+def references(labels: list[str], examples: list[Example]) -> list[Example]:
+    return [Example(label=label, text=LABEL_DESCRIPTIONS[label])
+            for label in labels if label in LABEL_DESCRIPTIONS] + examples
 
 
 def classify_text(
@@ -32,5 +49,7 @@ def classify_text(
     total = sum(weights.values())
     ordered = sorted(labels, key=lambda label: (-weights[label], label))
     ranked = [{"label": label, "score": round(weights[label] / total, 4)} for label in ordered]
+    if ranked[0]["score"] == ranked[1]["score"]:
+        return ranked, []
     signal = " ".join(best_example.text.split())[:140]
     return ranked, [signal]

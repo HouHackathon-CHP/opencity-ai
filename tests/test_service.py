@@ -28,8 +28,8 @@ def test_health_check(client):
     assert data["service"] == "opencity-ai"
     assert data["ai_model"] == "intfloat/multilingual-e5-small"
     assert data["model_version"].startswith("multilingual-e5-small-")
-    assert data["voice_model"] == "vinai/PhoWhisper-tiny"
-    assert data["voice_model_version"].startswith("phowhisper-tiny-")
+    assert data["voice_model"] == "vinai/PhoWhisper-base"
+    assert data["voice_model_version"].startswith("phowhisper-base-")
 
 
 def test_analyze_civic_classification(client):
@@ -181,12 +181,20 @@ def test_voice_transcription_with_verified_phowhisper(client, path):
     response = client.post(path, files={"audio": ("test.wav", wav_bytes, "audio/wav")})
     assert response.status_code == 200
     data = response.json()
-    assert isinstance(data["text"], str) and len(data["text"]) > 0
-    assert data["suggested_category"] in {"Giao thông", "Hạ tầng", "Môi trường", "Khác"}
-    assert data["suggested_unit"] in {"transport", "infrastructure", "environment", "intake"}
-    assert data["urgency"] in {"high", "normal", "low"}
+    assert isinstance(data["text"], str)
+    assert data["suggested_category"] in {None, "Giao thông", "Hạ tầng", "Môi trường", "Khác"}
+    assert data["suggested_unit"] in {None, "transport", "infrastructure", "environment", "intake"}
+    assert data["urgency"] in {None, "high", "normal", "low"}
     assert data["duration_seconds"] == pytest.approx(1.0, abs=0.05)
-    assert data["model_version"].startswith("phowhisper-tiny-")
+    assert data["model_version"].startswith("phowhisper-base-")
+
+
+def test_silent_recording_has_no_transcript_or_suggestions(client):
+    response = client.post("/transcribe", files={"audio": ("silent.wav", _make_wav_bytes(0), "audio/wav")})
+    assert response.status_code == 200
+    result = response.json()
+    assert result["text"] == result["suggested_title"] == ""
+    assert result["suggested_category"] is result["suggested_unit"] is result["urgency"] is None
 
 
 def test_voice_rejects_invalid_audio_and_unauthenticated_calls(client, monkeypatch):

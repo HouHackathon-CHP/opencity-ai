@@ -8,7 +8,7 @@ Mã nguồn do đội phát triển dùng [Apache-2.0](../LICENSE).
 | Thành phần | Phiên bản | Giấy phép theo nguồn upstream |
 | --- | --- | --- |
 | [Multilingual E5 Small](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3) | 614241f622f53c4eeff9890bdc4f31cfecc418b3 | MIT |
-| [PhoWhisper Tiny (VinAI)](https://huggingface.co/vinai/PhoWhisper-tiny/tree/cc51d32be916efebde04ff549854fa1741cb5c02) | cc51d32be916efebde04ff549854fa1741cb5c02 | BSD-3-Clause theo model card và [kho chính chủ](https://github.com/VinAIResearch/PhoWhisper/blob/main/LICENSE) |
+| [PhoWhisper Base (VinAI)](https://huggingface.co/vinai/PhoWhisper-base/tree/7ebdb9e88f5cc5271fb88f4d642c82ff9388650e) | 7ebdb9e88f5cc5271fb88f4d642c82ff9388650e | BSD-3-Clause theo model card và [kho chính chủ](https://github.com/VinAIResearch/PhoWhisper/blob/main/LICENSE) |
 | [ONNX Runtime](https://onnxruntime.ai/) | 1.23.2 | MIT |
 | [PyTorch CPU](https://github.com/pytorch/pytorch/blob/v2.12.1/LICENSE) | 2.12.1+cpu | BSD-3-Clause ở cấp dự án |
 | [Hugging Face Transformers](https://github.com/huggingface/transformers/blob/v5.12.1/LICENSE) | 5.12.1 | Apache-2.0 |
@@ -31,7 +31,7 @@ Ghi công mô hình:
 
 Model card E5 chỉ rõ mô hình nền [Microsoft Multilingual MiniLM](https://huggingface.co/microsoft/Multilingual-MiniLM-L12-H384) cũng mang nhãn MIT. Image kèm [thông báo MIT của UniLM](../third_party/licenses/Microsoft-UniLM-MIT.txt) từ [kho tác giả E5 và MiniLM](https://github.com/microsoft/unilm/blob/master/LICENSE).
 
-VinAI tinh chỉnh PhoWhisper từ Whisper của OpenAI. [Model card Whisper Tiny](https://huggingface.co/openai/whisper-tiny) ghi Apache-2.0, còn [kho gốc OpenAI](https://github.com/openai/whisper#license) công bố mã và trọng số theo MIT. Image kèm toàn văn [Apache-2.0](../LICENSE), [BSD-3-Clause của VinAI](../third_party/licenses/PhoWhisper-BSD-3-Clause.txt) và [MIT của OpenAI](../third_party/licenses/OpenAI-Whisper-MIT.txt).
+VinAI tinh chỉnh PhoWhisper từ Whisper của OpenAI. [Model card Whisper Base](https://huggingface.co/openai/whisper-base) ghi Apache-2.0, còn [kho gốc OpenAI](https://github.com/openai/whisper#license) công bố mã và trọng số theo MIT. Image kèm toàn văn [Apache-2.0](../LICENSE), [BSD-3-Clause của VinAI](../third_party/licenses/PhoWhisper-BSD-3-Clause.txt) và [MIT của OpenAI](../third_party/licenses/OpenAI-Whisper-MIT.txt).
 
 `scripts/check_direct_licenses.py` đối chiếu các phụ thuộc Python trực tiếp đã ghim với
 metadata của gói cài đặt. Các kết luận về mô hình dựa trên thông báo do upstream công bố. Phạm vi rà soát này là tệp mô hình đã ghim và phụ thuộc Python trực tiếp. Dữ liệu huấn luyện, phụ thuộc gián tiếp và các gói hệ điều hành trong image cần được xem theo giấy phép riêng.
@@ -46,6 +46,6 @@ Image GPU tải các tệp mô hình đã ghim và xác minh SHA-256 tại lúc 
 
 ## Các bản lịch sử
 
-- Tag `1.0.0` chứa checkpoint Wav2Vec2. [Model card](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h#model-parameters-license) ghi CC BY-NC 4.0, còn [tệp giấy phép trong kho mô hình](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h/blob/main/CC-BY-NC-SA-4.0.txt) ghi CC BY-NC-SA 4.0. Cả hai giới hạn mục đích thương mại. Bản ứng viên dùng PhoWhisper Tiny.
+- Tag `1.0.0` chứa checkpoint Wav2Vec2. [Model card](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h#model-parameters-license) ghi CC BY-NC 4.0, còn [tệp giấy phép trong kho mô hình](https://huggingface.co/nguyenvulebinh/wav2vec2-base-vietnamese-250h/blob/main/CC-BY-NC-SA-4.0.txt) ghi CC BY-NC-SA 4.0. Cả hai giới hạn mục đích thương mại. Bản ứng viên dùng PhoWhisper Base.
 - Tag `1.0.0` chứa trọng số tinh chỉnh từ [PhoBERT-base-v2, AGPL v3 trở lên](https://huggingface.co/vinai/phobert-base-v2#license) và bộ phân loại thử nghiệm `civic_classifier.joblib`. Bản ứng viên đã loại cả hai tệp trọng số và dùng E5. Nhánh dự thi đã gỡ cả script benchmark, script huấn luyện và bộ sinh dữ liệu tổng hợp của pipeline cũ.
 - Các tag và Git LFS lịch sử vẫn có thể chứa tệp cũ. Dùng đúng nhánh bản thi để tạo gói mã nguồn.

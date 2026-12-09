@@ -30,11 +30,13 @@ class TextEncoder:
 
     def similarities(self, query: str, texts: list[str]) -> list[float]:
         query_vector = self._encode([query])[0]
-        return [
-            float(score)
-            for start in range(0, len(texts), 16)
-            for score in self._encode(texts[start:start + 16]) @ query_vector
-        ]
+        unique_texts = list(dict.fromkeys(texts))
+        scores = {}
+        for start in range(0, len(unique_texts), 16):
+            batch = unique_texts[start:start + 16]
+            values = self._encode(batch) @ query_vector
+            scores.update(zip(batch, map(float, values), strict=True))
+        return [scores[text] for text in texts]
 
     def _encode(self, texts: list[str]) -> np.ndarray:
         tokens = self.tokenizer.encode_batch([f"query: {text}" for text in texts])

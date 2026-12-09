@@ -6,10 +6,9 @@
 import math
 from datetime import datetime
 
+from app.core.config import MIN_DUPLICATE_COSINE, MIN_DUPLICATE_SCORE
 from app.schemas.analysis import Candidate
 
-
-MIN_DUPLICATE_COSINE = 0.89
 
 
 def haversine_distance_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -41,7 +40,7 @@ def find_similar_reports(
     query_lat: float | None = None,
     query_lon: float | None = None,
     query_time: str | None = None,
-    threshold: float = 0.35,
+    threshold: float = MIN_DUPLICATE_SCORE,
     max_results: int = 3,
 ) -> list[dict]:
     """Find duplicate / similar civic reports using spatiotemporal fusion."""
@@ -55,7 +54,7 @@ def find_similar_reports(
         if cosine < MIN_DUPLICATE_COSINE:
             continue
         # E5 similarities typically occupy 0.70–1.00. Rescale before spatial fusion.
-        text_score = (min(cosine, 1.0) - 0.70) / 0.30
+        text_score = max(0.0, (min(cosine, 1.0) - 0.70) / 0.30)
 
         # 1. Geographic factor
         has_geo = (
