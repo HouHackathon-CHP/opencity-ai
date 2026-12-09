@@ -51,7 +51,8 @@ Docker tải các trọng số upstream đã ghim. Kho Git lưu mã nguồn, rev
 ## API và kiểm thử
 
 - `GET /health` báo cả model văn bản và giọng nói đang dùng, phiên bản và thiết bị. Trả về 503 nếu thiếu tệp hoặc SHA‑256 sai.
-- `POST /analyze` nhận nội dung, nhãn và hồ sơ ứng viên. Nhãn đô thị đã có mô tả nghiệp vụ; có thể bổ sung hồ sơ tham chiếu đã duyệt. Trả về `model_version`, `ranked_labels`, `signals` và `similar`.
+- `POST /analyze` nhận nội dung, nhãn, ví dụ tham chiếu và hồ sơ ứng viên. Nhãn đô thị đã có mô tả nghiệp vụ; có thể bổ sung hồ sơ tham chiếu đã duyệt. Trả về `model_version`, `ranked_labels`, `signals` và `similar`.
+- `POST /capabilities/classify` là hợp đồng `dxos.ai.classification.v1` dùng chung: nhãn và ví dụ do gói nghiệp vụ cung cấp, không cố định lĩnh vực đô thị. Trả xếp hạng E5, phiên bản, `advisory: true` và `abstained` khi không có tham chiếu phù hợp. Điểm không phải xác suất đã hiệu chuẩn. Core cung cấp mặt ngoài `/api/intelligence/classify`, kiểm tra quyền/scope và lưu input/output trong audit; AI vẫn nằm trong repo riêng. Route này bắt buộc secret và tenant, dùng `INTELLIGENCE_PROVIDER_SECRET` riêng (fallback secret nội bộ khi chưa cấu hình riêng).
 - `POST /transcribe` nhận tệp WAV PCM (`audio`), chuyển giọng nói tiếng Việt thành văn bản bằng PhoWhisper và chạy phân luồng sơ bộ bằng E5. Khi không có lời nói, văn bản và tiêu đề rỗng. Khi thiếu tín hiệu, các trường gợi ý tương ứng trả về `null`.
 - `POST /synthesize` nhận JSON chứa `text` tối đa 120 ký tự và trả WAV tiếng Việt khi image GPU đã nạp VieNeu Nano.
 - Backend gửi `X-Internal-Secret` và `X-DXOS-Tenant` trong stack Compose. Giữ service trong mạng nội bộ.

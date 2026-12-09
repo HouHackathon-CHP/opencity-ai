@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from app.api.routes import analyze_router, health_router, voice_router
 from app.api.routes.speech import router as speech_router
+from app.api.routes.capabilities import router as capabilities_router
 from app.core.inference_device import inference_device
 from app.receipt_tts.synthesis import load_readback
 from app.services.embeddings import load_encoder
@@ -28,3 +29,4 @@ app.include_router(analyze_router)
 app.include_router(health_router)
 app.include_router(voice_router)
 app.include_router(speech_router)
+app.include_router(capabilities_router)
