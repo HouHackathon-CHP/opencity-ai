@@ -11,7 +11,14 @@ và dự án này tuân thủ [Semantic Versioning](https://semver.org/spec/v2.0
 - **cd**: separate staging and production SSH deploy - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [23ab025](https://github.com/HouHackathon-CHP/opencity-ai/commit/23ab025d5bcf22ce54d5cad32c5f66c55a9d2acb)
 
 ### Các thay đổi khác
+- Merge pull request #13 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [bb10ba3](https://github.com/HouHackathon-CHP/opencity-ai/commit/bb10ba3de0a639aad71ebcdbb1534d2d9a133e8f)
 - Merge pull request #12 from HouHackathon-CHP/dev - Nguyễn Hà Phương ([@ourstorycomic](https://github.com/ourstorycomic)) in [1a94baa](https://github.com/HouHackathon-CHP/opencity-ai/commit/1a94baa0ecf32871bacefaa01f37ddef0420cb82)
+
+### Tài liệu
+- **changelog**: update CHANGELOG.md [skip ci] - github-actions[bot] in [8c98784](https://github.com/HouHackathon-CHP/opencity-ai/commit/8c987846a2596e663b0966479c6aa9767c0a24d3)
+
+### Đã thêm
+- expose advisory classification for any business package - Trần Trọng Chiến ([@blueMonkey23](https://github.com/blueMonkey23)) in [26a0ece](https://github.com/HouHackathon-CHP/opencity-ai/commit/26a0eced27f7c71a1142085d59642abe81519953)
 ## [1.2.3] - 2026-12-07
 
 ### Bảo trì
